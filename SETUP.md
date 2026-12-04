@@ -156,6 +156,19 @@ closed test with at least 12 testers for 14 days. Your friends can be the tester
 node tools/refresh-curriculum.mjs g12 science --show
 ```
 
+- **Set-up screens:** new users (or Me → About you → "Set up my lessons and progress") go through 4 short steps: about you, lessons (subject, days, start and end, or just write them), how far you got in each subject (picked from this year's syllabus), and your routine (focus time, phone, goal, other commitments).
+- **Roadmap to the exams:** Week tab → "Your roadmap to the exams". Every unit you have left goes into a week, revision starts 4 weeks before the first exam, and the daily plans and the coach follow it. It shows if you're on track or how many units behind.
+
+## 4d. GitHub and app updates (like Lock In)
+
+The code is at https://github.com/Dolseca/gadwal and each Android version is a GitHub release with `Gadwal.apk`. The app checks the latest release and shows "Gadwal app X is out · Download" when there's a newer one (website changes still reach everyone by themselves). To publish a new Android version (only needed when `android/` changes):
+
+```powershell
+node tools/release-android.mjs "What's new"
+```
+
+It raises the version, builds and signs the APK, commits, pushes and creates the release. Then run `npm.cmd run deploy`.
+
 ## 5. Costs and limits
 
 - Cloudflare's free plan is enough for you and your friends (100,000 requests a day).
