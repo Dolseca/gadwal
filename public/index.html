@@ -372,6 +372,28 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px}
 .subj-h select{padding:5px 8px;font-size:13px;border-radius:9px}
 .item label{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 .item.done label{text-decoration:line-through;color:var(--ink2)}
+/* set-up and roadmap */
+.qchip.on{background:var(--pen);color:var(--pen-ink);border-color:var(--pen)}
+.intro{gap:14px}
+.intro .chips{gap:6px}
+.in-dots{display:flex;gap:6px;justify-content:center}
+.in-dots span{width:28px;height:5px;border-radius:3px;background:var(--line)}
+.in-dots span.on{background:var(--pen)} .in-dots span.done{background:color-mix(in oklab,var(--pen) 45%,var(--line))}
+.in-nav{justify-content:space-between;position:sticky;bottom:-20px;background:var(--card);padding:10px 0 4px}
+.in-nav .btn.big{flex:1}
+.add-lesson{display:flex;flex-direction:column;gap:8px;background:var(--paper);box-shadow:none}
+.prog-row{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prog-row:last-of-type{border-bottom:0}
+.roadmap .rm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rm-week{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.rm-week.now{border:1.5px solid var(--pen);border-radius:14px;padding:10px 12px;background:color-mix(in oklab,var(--pen) 6%,var(--card))}
+.rm-week.rev .lbl2{color:var(--ok)}
+.rm-week ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.rm-week li{display:flex;gap:8px;align-items:flex-start}
+.rm-week li.done{opacity:.6;text-decoration:line-through}
+.rm-chk{width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(--ink2);display:grid;place-items:center;font-size:11px;margin-top:2px}
+.rm-week li.done .rm-chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.rm-all summary{font-weight:600;color:var(--ink);margin-top:6px}
 /* group photos and voice notes */
 .g-photo{border:0;padding:0;background:var(--soft);border-radius:14px;overflow:hidden;max-width:min(260px,70vw);display:block}
 .g-photo img{display:block;width:100%;height:auto;max-height:320px;object-fit:cover}
@@ -819,8 +841,8 @@ en: {
   kd_today: 'Today', kd_tomorrow: 'Tomorrow', kd_in: 'In {n} days',
   hello_m: 'Good morning{n} ☀️', hello_a: 'Hi{n} 👋', hello_e: 'Good evening{n} 🌙', hello_late: 'Still up{n}? 🌙',
   w_t: 'Welcome to Gadwal!', w_b: 'Gadwal organizes your day: lessons, studying and habits, in a few simple steps.', w_name_ph: 'Your name',
-  w_s1: 'Tell the coach about your lessons and what you still have to study.', w_s2: 'It makes you a short to-do list for every day.',
-  w_s3: "Tick off what you finish. That's it!", w_go: 'Start with the coach',
+  w_s1: 'Add your lessons and how far you got in each subject (Gadwal knows this year's syllabus).', w_s2: 'Gadwal plans every week until the exams, then a short to-do list for each day.',
+  w_s3: "Tick off what you finish. That's it!", w_go: 'Set up my lessons',
   past_days: 'Earlier this week ({n} days)', me_hi: 'Hi, {n}', me_about: 'About you', me_day: 'My day and school',
   me_share: 'Share and other devices', me_settings: 'Settings', n_lessons: '{n} a week', n_subjects: '{n} subjects · {l} topics left',
   n_tasks: '{n} tasks a day', lesson_added: 'Added {s}. Replan your week to fit it in.', all_done: 'All done',
@@ -878,7 +900,26 @@ en: {
   gr_recording: 'Recording…', gr_voice_long: 'That voice note is too long. Keep it under 2 minutes.',
   gr_media_limit: "You've sent a lot of photos and voice notes today.", gr_no_mic: "Voice notes don't work in this browser.",
   gr_mic_denied: 'Allow the microphone for Gadwal to send voice notes.', gr_mic_app: 'Update the Gadwal app to send voice notes (see the bar at the top).',
-  app_upd: 'A new Gadwal app is out (voice notes). Copy the link, open it in Chrome and install it over this one.', app_upd_btn: 'Copy link'
+  app_new: 'Gadwal app {v} is out.', app_new_b: 'Download it and install it over this one; your data stays.', app_get: 'Download',
+  w_go_setup: 'Set up', in_open: 'Set up my lessons and progress', in_t0: 'About you', in_t1: 'Your lessons', in_t2: 'How far you got', in_t3: 'Your days',
+  in_0b: 'Three quick things, then your lessons.', in_1b: 'Add each private lesson: the subject, its days and when it starts and ends. Tap several days for a subject you take more than once a week.',
+  in_other: 'Another subject…', in_days: 'Days', in_tr0: 'None', in_pick_subj: 'Pick a subject first.', in_pick_days: 'Pick the lesson days.', in_added: 'Added {s}.',
+  in_no_lessons: 'No lessons yet. Add them below.', in_say_t: 'Or just write them', in_say_b: 'Write your lessons however you like, e.g. "physics Sat and Tue 4 to 6, chemistry Sun 6 to 8". The coach adds them.',
+  in_say_ph: 'physics Sat and Tue 4 to 6…', in_say_btn: 'Add them', in_say_prefix: 'These are my private lessons, add them all (no questions unless a time is missing):',
+  in_2b: 'For each subject, pick the last unit you finished. Gadwal knows this year\'s syllabus and works out the rest.',
+  in_not_started: "Haven't started", in_upto: 'Finished up to: {u}', in_all_done: 'Finished it all', in_no_curr: 'Pick your track in the first step so Gadwal can load your syllabus.',
+  in_curr_src: "From this year's syllabus, checked {d}.",
+  in_3b: 'This is how the plans fit your real life. Skip anything you like.',
+  ab_focus: 'I focus best', ab_f_m: 'In the morning', ab_f_a: 'In the afternoon', ab_f_n: 'At night', ab_varies: 'It varies',
+  ab_span: 'I can focus for', ab_s_s: 'Under half an hour', ab_s_m: 'About an hour', ab_s_l: 'Longer',
+  ab_phone: 'My phone distracts me', ab_p_a: 'A lot', ab_p_s: 'A bit', ab_p_l: 'Not really', ab_weak: 'Subjects I find hardest',
+  ab_goal: 'My goal', ab_goal_ph: 'e.g. 95%, medicine', ab_busy: 'Other things in my week', ab_busy_ph: 'e.g. gym Tue and Thu evening, family visits on Friday, I help at the shop',
+  in_back: 'Back', in_next: 'Next', in_finish: 'Make my plan',
+  rm_t: 'Your roadmap to the exams', rm_none: 'About {n} weeks to the exams. Gadwal places every unit you have left in a week, so you finish before the revision month.',
+  rm_make: 'Make my roadmap', rm_redo: 'Redo', rm_making: 'Planning every week until the exams…', rm_ready: 'Your roadmap to the exams is ready.',
+  rm_quick: 'Made a simple roadmap without AI.', rm_no_exam: 'Gadwal needs your exam date for the roadmap (Me → About you).', rm_no_units: 'Add your subjects and how far you got first.',
+  rm_behind: '{n} units behind', rm_ontrack: 'On track', rm_progress: '{a} of {b} units done', rm_this_week: 'This week',
+  rm_rev: 'Revision', rm_catchup: 'Catch up and review', rm_all: 'All the coming weeks ({n})'
 },
 ar: {
   brand: 'جدول',
@@ -1028,8 +1069,8 @@ ar: {
   kd_today: 'النهارده', kd_tomorrow: 'بكرة', kd_in: 'باقي {n} يوم',
   hello_m: 'صباح الفل{n} ☀️', hello_a: 'أهلاً{n} 👋', hello_e: 'مساء الفل{n} 🌙', hello_late: 'لسه صاحي{n}؟ 🌙',
   w_t: 'أهلاً بيك في جدول!', w_b: 'جدول بيرتّب يومك: دروسك ومذاكرتك وعاداتك، بخطوات بسيطة.', w_name_ph: 'اسمك',
-  w_s1: 'احكي للمساعد عن دروسك وإيه اللي فاضل عليك.', w_s2: 'هيعملك قايمة مهام صغيرة لكل يوم.',
-  w_s3: 'علّم ✓ على اللي تخلّصه. بس كده!', w_go: 'يلا نبدأ مع المساعد',
+  w_s1: 'زوّد دروسك ووصلت لفين في كل مادة (جدول عارف منهج السنة دي).', w_s2: 'جدول هيرتّب كل أسبوع لحد الامتحان، وقايمة مهام صغيرة لكل يوم.',
+  w_s3: 'علّم ✓ على اللي تخلّصه. بس كده!', w_go: 'يلا نظبط دروسي',
   past_days: 'الأيام اللي فاتت ({n})', me_hi: 'أهلاً يا {n}', me_about: 'عني', me_day: 'يومي والمدرسة',
   me_share: 'شارك وجهاز تاني', me_settings: 'الإعدادات', n_lessons: '{n} في الأسبوع', n_subjects: '{n} مواد · فاضل {l} موضوع',
   n_tasks: '{n} مهام في اليوم', lesson_added: 'اتزوّد درس {s}. رتّب أسبوعك من جديد علشان يدخل في الخطة.', all_done: 'خلصانة',
@@ -1087,7 +1128,26 @@ ar: {
   gr_recording: 'بيسجّل…', gr_voice_long: 'الرسالة الصوتية طويلة. خليها أقل من دقيقتين.',
   gr_media_limit: 'بعت صور ورسايل صوتية كتير النهارده.', gr_no_mic: 'الرسايل الصوتية مش شغالة في المتصفح ده.',
   gr_mic_denied: 'اسمح لجدول يستخدم المايك علشان تبعت رسايل صوتية.', gr_mic_app: 'حدّث تطبيق جدول علشان تبعت رسايل صوتية (بص على الشريط اللي فوق).',
-  app_upd: 'فيه تطبيق جدول جديد (فيه رسايل صوتية). انسخ اللينك، افتحه في كروم ونزّله فوق القديم.', app_upd_btn: 'انسخ اللينك'
+  app_new: 'نزلت نسخة {v} من تطبيق جدول.', app_new_b: 'نزّلها وثبّتها فوق القديمة، وبياناتك هتفضل زي ما هي.', app_get: 'نزّل',
+  w_go_setup: 'ظبّط', in_open: 'ظبّط دروسي ووصلت لفين', in_t0: 'عنك', in_t1: 'دروسك', in_t2: 'وصلت لفين', in_t3: 'يومك ماشي إزاي',
+  in_0b: 'تلات حاجات سريعة، وبعدين دروسك.', in_1b: 'زوّد كل درس: المادة، أيامه، وبيبدأ وبيخلص إمتى. اختار كذا يوم لو المادة أكتر من مرة في الأسبوع.',
+  in_other: 'مادة تانية…', in_days: 'الأيام', in_tr0: 'مفيش', in_pick_subj: 'اختار المادة الأول.', in_pick_days: 'اختار أيام الدرس.', in_added: 'زوّدت {s}.',
+  in_no_lessons: 'مفيش دروس لسه. زوّدها تحت.', in_say_t: 'أو اكتبهم بكلامك', in_say_b: 'اكتب دروسك زي ما تحب، مثلاً «فيزياء السبت والتلات من ٤ لـ ٦، كيمياء الحد من ٦ لـ ٨». المساعد هيزوّدهم.',
+  in_say_ph: 'فيزياء السبت والتلات من ٤ لـ ٦…', in_say_btn: 'زوّدهم', in_say_prefix: 'دي دروسي الخصوصي، زوّدهم كلهم (من غير أسئلة إلا لو ميعاد ناقص):',
+  in_2b: 'لكل مادة، اختار آخر فصل خلّصته. جدول عارف منهج السنة دي وهيحسب الباقي لوحده.',
+  in_not_started: 'لسه مبدأتش', in_upto: 'خلّصت لحد: {u}', in_all_done: 'خلّصتها كلها', in_no_curr: 'اختار شعبتك في أول خطوة علشان جدول يجيب منهجك.',
+  in_curr_src: 'من منهج السنة دي، اتراجع {d}.',
+  in_3b: 'كده الخطط هتمشي مع حياتك الحقيقية. سيب أي حاجة مش عايزها.',
+  ab_focus: 'بركّز أكتر', ab_f_m: 'الصبح', ab_f_a: 'بعد الضهر', ab_f_n: 'بالليل', ab_varies: 'بيفرق',
+  ab_span: 'بقدر أركّز قد إيه', ab_s_s: 'أقل من نص ساعة', ab_s_m: 'حوالي ساعة', ab_s_l: 'أكتر',
+  ab_phone: 'الموبايل بيشتتني', ab_p_a: 'جدًا', ab_p_s: 'شوية', ab_p_l: 'مش أوي', ab_weak: 'أصعب مواد عليّا',
+  ab_goal: 'هدفي', ab_goal_ph: 'مثلاً: ٩٥٪، طب', ab_busy: 'حاجات تانية في أسبوعي', ab_busy_ph: 'مثلاً: جيم التلات والخميس بالليل، زيارات الجمعة، بساعد في المحل',
+  in_back: 'رجوع', in_next: 'التالي', in_finish: 'اعملي خطتي',
+  rm_t: 'خطتك لحد الامتحان', rm_none: 'حوالي {n} أسبوع على الامتحانات. جدول بيحط كل فصل فاضلك في أسبوع، علشان تخلّص قبل شهر المراجعة.',
+  rm_make: 'اعمل خطتي لحد الامتحان', rm_redo: 'من الأول', rm_making: 'بيرتّب كل أسبوع لحد الامتحانات…', rm_ready: 'خطتك لحد الامتحان جاهزة.',
+  rm_quick: 'عملت خطة بسيطة من غير ذكاء اصطناعي.', rm_no_exam: 'جدول محتاج ميعاد امتحانك علشان الخطة (بياناتي ← عني).', rm_no_units: 'زوّد موادك ووصلت لفين الأول.',
+  rm_behind: 'متأخر {n} فصول', rm_ontrack: 'ماشي صح', rm_progress: 'خلّصت {a} من {b} فصل', rm_this_week: 'الأسبوع ده',
+  rm_rev: 'مراجعة', rm_catchup: 'تعويض ومراجعة', rm_all: 'كل الأسابيع الجاية ({n})'
 }};
 
 var lang = 'en';
@@ -1559,6 +1619,8 @@ function buildPlanData(infos, missed, doneToday) {
   if (st.plannedTasks) L.push('LAST 7 DAYS: planned ' + st.plannedTasks + ' tasks, done ' + st.doneTasks + ' (' + (st.donePercent == null ? '-' : st.donePercent + '%') + ').');
   var rs = realityStats();
   L.push('REALITY (last 14 days, what they really finish): ' + (rs ? JSON.stringify(rs) : 'no history yet, so start light and let them build up') + '. Current streak: ' + streakDays() + ' days.');
+  L.push('ABOUT: ' + JSON.stringify(aboutForAI()));
+  L.push('ROADMAP: ' + roadmapForAI());
   var mem = memoryText();
   if (mem) L.push('WHAT YOU KNOW ABOUT THE STUDENT:\n' + mem);
   return L.join('\n');
@@ -1654,6 +1716,8 @@ function buildChatPayload(text) {
     "TODAY'S PLAN: " + (todayPlan.length ? todayPlan.join('; ') : 'empty'),
     'NEXT DAYS: ' + next.join(' | '),
     'REALITY (last 14 days): ' + JSON.stringify(realityStats() || 'not enough history yet') + '; streak: ' + streakDays() + ' days in a row with at least one finished task' + (session ? '; studying right now: ' + session.title : ''),
+    'ABOUT: ' + JSON.stringify(aboutForAI()),
+    'ROADMAP (week-by-week path to finish the syllabus before the exams): ' + roadmapForAI() + (examDay() ? '; ' + daysBetween(today(), examDay()) + ' days to the first exam' : ''),
     S.chat.interview === 'on' ? 'INTERVIEW: in progress (getting to know the student).' : '',
     'WHAT YOU REMEMBER ABOUT THE STUDENT:\n' + (memoryText() || '(nothing yet)')
   ].join('\n');
@@ -1678,7 +1742,7 @@ function findHabit(name) {
   return S.core.habits.find(function (x) { return x.name.toLowerCase() === q; }) || S.core.habits.find(function (x) { return x.name.toLowerCase().indexOf(q) >= 0 || q.indexOf(x.name.toLowerCase()) >= 0; }) || null;
 }
 function applyActions(acts) {
-  var labels = [], plan = false, logChanged = false, memChanged = false, planChanged = false, interviewDone = false, P = S.core.profile;
+  var labels = [], plan = false, logChanged = false, memChanged = false, planChanged = false, interviewDone = false, roadmapAsk = false, P = S.core.profile;
   acts.forEach(function (a) {
     if (!a || typeof a !== 'object') return;
     try {
@@ -1700,6 +1764,8 @@ function applyActions(acts) {
           if (f.notes != null) { P.notes = str(f.notes, 600); n++; }
           if (f.wakeNote != null) { P.wakeNote = str(f.wakeNote, 80); n++; }
           if (f.sleepNote != null) { P.sleepNote = str(f.sleepNote, 80); n++; }
+          if (f.goal != null) { P.goal = str(f.goal, 80); n++; }
+          if (f.busy != null) { P.busy = str(f.busy, 400); n++; }
           if (n) labels.push(t('act_profile'));
           break;
         }
@@ -1801,6 +1867,7 @@ function applyActions(acts) {
           break;
         }
         case 'interview_done': interviewDone = true; break;
+        case 'make_roadmap': roadmapAsk = true; break;
         case 'set_setting': {
           var sv = str(a.value, 20).trim(), sk = a.key, okS = false, shown = sv;
           if (sk === 'language' && (sv === 'ar' || sv === 'en')) { lsSet('gadwal.lang', sv); P.lang = sv; okS = true; shown = sv === 'ar' ? 'عربي' : 'English'; }
@@ -1820,7 +1887,7 @@ function applyActions(acts) {
     } catch (err) { /* skip a malformed action */ }
   });
   pruneEvents();
-  return { labels: labels, plan: plan, log: logChanged, mem: memChanged, planChanged: planChanged, interviewDone: interviewDone };
+  return { labels: labels, plan: plan, log: logChanged, mem: memChanged, planChanged: planChanged, interviewDone: interviewDone, roadmap: roadmapAsk };
 }
 function findHabitExact(name) { var q = name.toLowerCase(); return S.core.habits.find(function (x) { return x.name.toLowerCase() === q; }); }
 function pruneEvents() { var min = addDays(today(), -14); S.core.events = S.core.events.filter(function (e) { return e.date >= min; }); }
@@ -1849,7 +1916,8 @@ function sendChat(text) {
     if (out.mem) commit('memory');
     S.chat.msgs.push(m); commit('chat');
     busy.chat = false; busy.chatCtl = null; renderCoach(); scrollChat(true);
-    if (out.plan) makePlan('ai', true);
+    if (out.roadmap) makeRoadmap(true).then(function () { if (out.plan) makePlan('ai', true); });
+    else if (out.plan) makePlan('ai', true);
   }).catch(function (e) {
     busy.chat = false; busy.chatCtl = null;
     if (!(e && e.code === 'cancelled')) { S.chat.msgs.push({ id: rid(), r: 'a', t: aiErrText(e), at: Date.now(), err: true }); commit('chat'); }
@@ -1939,8 +2007,12 @@ function renderBanner() {
   if (upd && upd.ready) b.append(h('div', { class: 'bar' }, h('span', null, t('upd_ready')), h('button', { class: 'btn sm primary', type: 'button', onclick: applyUpdate }, t('upd_now'))));
   if (busy.plan) b.append(h('div', { class: 'bar' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), h('span', { id: 'plan-msg' }, busy.planMsg || t('planning')), h('button', { class: 'btn sm', type: 'button', onclick: function () { if (busy.planCtl) busy.planCtl.abort(); } }, t('stop'))));
   var hide = function (key) { return h('button', { class: 'iconbtn sm', type: 'button', 'aria-label': t('not_now'), onclick: function () { lsSet(key, '1'); renderBanner(); } }, ico('x')); };
-  if (IN_APP && !appHasMic() && lsGet('gadwal.hideAppUpd') !== '1') {
-    b.append(h('div', { class: 'bar' }, h('span', null, t('app_upd')), h('button', { class: 'btn sm primary', type: 'button', onclick: function () { copyText(location.origin + '/gadwal.apk'); } }, t('app_upd_btn')), hide('gadwal.hideAppUpd')));
+  // A newer Android app on GitHub (like Lock In): one tap opens the download in the phone's browser.
+  var L = appUpd.latest;
+  if (IN_APP && L && L.version && verNewer(L.version, appVersion()) && lsGet('gadwal.skipApp') !== L.version) {
+    b.append(h('div', { class: 'bar upd' }, h('span', null, h('b', null, t('app_new', { v: L.version })), ' ', t('app_new_b')),
+      h('a', { class: 'btn sm primary', href: L.url }, t('app_get')),
+      h('button', { class: 'iconbtn sm', type: 'button', 'aria-label': t('not_now'), onclick: function () { lsSet('gadwal.skipApp', L.version); renderBanner(); } }, ico('x'))));
   }
   if (!IN_APP && isAndroid() && lsGet('gadwal.hideApk') !== '1') {
     b.append(h('div', { class: 'bar' }, h('span', null, t('apk_bar')),
@@ -2026,7 +2098,7 @@ function welcomeCard() {
     h('div', { class: 'form-grid' }, fld(t('p_name'), name), fld(t('p_stage'), stage), fld(t('p_track'), track)),
     h('ol', { class: 'steps' }, h('li', null, t('w_s1')), h('li', null, t('w_s2')), h('li', null, t('w_s3'))),
     h('div', { class: 'row-btns' },
-      h('button', { class: 'btn primary big', type: 'button', onclick: function () { startInterview(false); } }, ico('coach'), t('w_go')),
+      h('button', { class: 'btn primary big', type: 'button', onclick: function () { openIntro(0); } }, ico('spark'), t('w_go')),
       h('button', { class: 'btn ghost', type: 'button', onclick: loadExample }, t('btn_example'))));
 }
 function taskEl(b, date) {
@@ -2119,6 +2191,7 @@ function renderWeek() {
       aiUsable() ? h('button', { class: 'btn ghost sm', type: 'button', disabled: busy.plan, onclick: function () { makePlan('quick'); } }, t('quick')) : null,
       h('button', { class: 'btn ghost sm', type: 'button', onclick: exportIcs }, ico('week'), t('ics')))));
 
+  root.append(roadmapCard());
   if (S.plan.source && hasPlan) {
     var card = h('div', { class: 'card section' }, h('div', { class: 'eyebrow' }, S.plan.source === 'ai' ? t('plan_ai') : t('plan_quick')));
     if (S.plan.summary) card.append(h('p', null, S.plan.summary));
@@ -2358,7 +2431,8 @@ function renderProfile() {
       fld(t('p_stage'), stage),
       fld(t('p_track'), track)),
     examBox(),
-    h('button', { class: 'btn', type: 'button', onclick: function () { startInterview(true); } }, ico('coach'), t('iv_redo')),
+    h('div', { class: 'row-btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openIntro(0); } }, ico('spark'), t('in_open')),
+      h('button', { class: 'btn', type: 'button', onclick: function () { startInterview(true); } }, ico('coach'), t('iv_redo'))),
     fld(t('p_notes'), h('textarea', { id: 'p-notes', rows: '2', maxlength: '600', placeholder: t('p_notes_ph'), value: P.notes || '', onchange: function (e) { setP('notes', str(e.target.value, 600)); } }), true)
   ]));
 
@@ -2892,7 +2966,7 @@ function startSession(code) {
   if (cached) showApp(); else showSetup('loading');
   return apiJson('/login', { body: {}, login: true }).then(function (me) {
     API.me = me;
-    return sync().then(function () { showApp(); autoExam(); autoKnow(); presenceInit(); });
+    return sync().then(function () { showApp(); autoExam(); autoKnow(); presenceInit(); checkAppUpdate(); });
   }, function (e) {
     if (e.code === 'unauthorized') { forgetDevice(); return registerDevice(); }
     if (cached) { setStatus('offline'); render(); } else showSetup('error');
@@ -3616,6 +3690,18 @@ function startVoice() {
     mr.start(500);
   }, function () { toast(IN_APP && !appHasMic() ? t('gr_mic_app') : t('gr_mic_denied'), 8000); });
 }
+var appUpd = { latest: null, at: 0 };
+function appVersion() { var m = /GadwalApp\/(\d+(?:\.\d+)*)/.exec(navigator.userAgent || ''); return m ? m[1] : IN_APP ? '1.1' : ''; }
+function verNewer(a, b) {
+  var x = String(a).split('.').map(Number), y = String(b || '0').split('.').map(Number);
+  for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; }
+  return false;
+}
+function checkAppUpdate() {
+  if (!IN_APP || Date.now() - appUpd.at < 6 * 3600e3) return;
+  appUpd.at = Date.now();
+  fetch('/api/app-latest', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.version) { appUpd.latest = j; renderBanner(); } }, function () {});
+}
 function appHasMic() { return /GadwalApp\/(1\.[2-9]|[2-9])/.test(navigator.userAgent || ''); }
 function sendGroupMsg(ta) {
   var c = gchat, txt = str(ta.value, 1000); if (!c || !txt) return;
@@ -3708,6 +3794,252 @@ function extraReminders(now) {
   return out;
 }
 
+/* ----- set-up: your lessons, where you are in each subject, your routine ----- */
+var intro = { step: 0, subj: '', other: '', days: [], start: '16:00', end: '18:00', travel: 30, waiting: false };
+var INTRO_N = 4;
+function openIntro(step) {
+  intro.step = step || 0;
+  loadCurriculum().then(function () { if (modalClose && $('#sheet .intro')) renderIntro(); });
+  renderIntro();
+}
+function chipSet(options, isOn, onTap, multi) {
+  return h('div', { class: 'chips' + (multi ? ' multi' : '') }, options.map(function (o) {
+    return h('button', { class: 'qchip' + (isOn(o[0]) ? ' on' : ''), type: 'button', 'aria-pressed': isOn(o[0]) ? 'true' : 'false', onclick: function () { onTap(o[0]); } }, o[1]);
+  }));
+}
+function introSubjects() {
+  var names = [];
+  if (curr.data) curr.data.subjects.forEach(function (sb) { if (sb.counts !== false) names.push(lang === 'ar' ? sb.name_ar : (sb.name_en || sb.name_ar)); });
+  else if (TRACK_SUBJECTS[S.core.profile.track]) names = TRACK_SUBJECTS[S.core.profile.track][lang].slice();
+  S.core.subjects.forEach(function (s) { if (names.indexOf(s.name) < 0 && !names.some(function (n) { return findSubject(n) === s; })) names.push(s.name); });
+  return names;
+}
+function renderIntro() {
+  var P = S.core.profile, st = intro.step, body;
+  if (st === 0) {
+    var stage = sel('i-stage', P.stage, ['g10', 'g11', 'g12', 'uni', 'other'].map(function (k) { return [k, t('st_' + k)]; }), function (v) { S.core.profile.examCheckedAt = 0; setP('stage', v); autoExam(); autoKnow(true); curr.key = ''; loadCurriculum().then(renderIntro); });
+    var track = sel('i-track', P.track || '', ['', 'science', 'math', 'literary', 'other'].map(function (k) { return [k, t('tr_' + k)]; }), function (v) {
+      S.core.profile.examCheckedAt = 0; setP('track', v); autoExam(); curr.key = '';
+      loadCurriculum().then(function () { if (!S.core.subjects.some(function (x) { return x.items.length; })) return fillFromCurriculum(true); }).then(renderIntro);
+    });
+    body = [h('p', { class: 'muted' }, t('in_0b')),
+      h('div', { class: 'form-grid' }, fld(t('p_name'), inp('i-name', P.name, function (v) { setP('name', str(v, 40)); }, { maxlength: '40', autocomplete: 'off', placeholder: t('w_name_ph') })), fld(t('p_stage'), stage), fld(t('p_track'), track))];
+  } else if (st === 1) {
+    var subs = introSubjects();
+    var list = S.core.lessons.slice().sort(function (a, b) { return ((a.day + 1) % 7) - ((b.day + 1) % 7) || String(a.start).localeCompare(String(b.start)); });
+    var otherI = h('input', { id: 'i-other', maxlength: '40', placeholder: t('in_other'), value: intro.other, oninput: function (e) { intro.other = e.target.value; if (e.target.value) intro.subj = ''; } });
+    var sI = h('input', { id: 'i-s', type: 'time', value: intro.start, onchange: function (e) { intro.start = e.target.value; } });
+    var eI = h('input', { id: 'i-e', type: 'time', value: intro.end, onchange: function (e) { intro.end = e.target.value; } });
+    var said = h('textarea', { id: 'i-say', rows: '3', maxlength: '1500', placeholder: t('in_say_ph') });
+    body = [h('p', { class: 'muted' }, t('in_1b')),
+      list.length ? h('div', { class: 'list' }, list.map(function (L) {
+        return h('div', { class: 'li', style: '--c:' + (subjectColor(L.subject) || 'var(--ink2)') }, h('span', { class: 'dot', style: 'width:10px;height:10px;border-radius:50%;background:var(--c);flex:none' }),
+          h('span', { class: 'grow' }, h('b', null, L.subject), ' · ' + dayName(L.day) + ' · ' + fmt12s(L.start) + ' – ' + fmt12s(L.end)),
+          h('button', { class: 'iconbtn', type: 'button', 'aria-label': t('del') + ': ' + L.subject, onclick: function () { S.core.lessons = S.core.lessons.filter(function (x) { return x.id !== L.id; }); commit('core'); renderIntro(); } }, ico('x')));
+      })) : h('div', { class: 'note' }, t('in_no_lessons')),
+      h('div', { class: 'card add-lesson' },
+        h('span', { class: 'lbl2' }, t('l_subject')),
+        chipSet(subs.map(function (n) { return [n, n]; }), function (v) { return intro.subj === v; }, function (v) { intro.subj = v; intro.other = ''; renderIntro(); }),
+        otherI,
+        h('span', { class: 'lbl2' }, t('in_days')),
+        chipSet([6, 0, 1, 2, 3, 4, 5].map(function (d) { return [d, dayShort(d)]; }), function (d) { return intro.days.indexOf(d) >= 0; }, function (d) { var i = intro.days.indexOf(d); if (i >= 0) intro.days.splice(i, 1); else intro.days.push(d); renderIntro(); }, true),
+        h('div', { class: 'form-grid' }, fld(t('l_from'), sI), fld(t('l_to'), eI)),
+        h('span', { class: 'lbl2' }, t('l_travel')),
+        chipSet([[0, t('in_tr0')], [15, '15'], [30, '30'], [45, '45'], [60, '60+']], function (v) { return intro.travel === v; }, function (v) { intro.travel = v; renderIntro(); }),
+        h('button', { class: 'btn primary', type: 'button', onclick: function () {
+          var sub = str(intro.other || intro.subj, 40);
+          if (!sub) { toast(t('in_pick_subj')); return; }
+          if (!intro.days.length) { toast(t('in_pick_days')); return; }
+          if (toMin(intro.start) == null || toMin(intro.end) == null || toMin(intro.end) <= toMin(intro.start)) { toast(t('bad_time')); return; }
+          var subj = ensureSubject(sub);
+          intro.days.forEach(function (d) {
+            if (S.core.lessons.some(function (l) { return l.subject === subj.name && +l.day === d && l.start === intro.start; })) return;
+            S.core.lessons.push({ id: rid(), subject: subj.name, day: d, start: intro.start, end: intro.end, travel: intro.travel, where: '' });
+          });
+          commit('core'); toast(t('in_added', { s: subj.name })); intro.days = []; intro.other = ''; intro.subj = ''; renderIntro();
+        } }, '+ ' + t('add_lesson'))),
+      h('details', { class: 'fold' }, h('summary', null, '💬 ' + t('in_say_t')), h('p', { class: 'sm muted' }, t('in_say_b')), said,
+        h('button', { class: 'btn', type: 'button', disabled: intro.waiting || !aiUsable(), onclick: function () {
+          var v = str(said.value, 1500); if (!v) return;
+          intro.waiting = true; renderIntro(); sendChat(t('in_say_prefix') + '\n' + v);
+          var wait = setInterval(function () { if (!busy.chat) { clearInterval(wait); intro.waiting = false; if ($('#sheet .intro')) renderIntro(); } }, 600);
+        } }, intro.waiting ? t('thinking') : t('in_say_btn')))];
+  } else if (st === 2) {
+    body = [h('p', { class: 'muted' }, t('in_2b'))];
+    var csubs = curr.data ? curr.data.subjects.filter(function (sb) { return sb.counts !== false; }) : [];
+    if (!csubs.length && !S.core.subjects.length) body.push(h('div', { class: 'note' }, t('in_no_curr')));
+    var rows = csubs.length ? csubs.map(function (sb) { return { name: lang === 'ar' ? sb.name_ar : (sb.name_en || sb.name_ar), alt: [sb.name_ar, sb.name_en], units: sb.units.map(function (u) { return u.title; }) }; })
+      : S.core.subjects.filter(function (s) { return s.items.length; }).map(function (s) { return { name: s.name, alt: [], units: s.items.map(function (i) { return i.title; }) }; });
+    rows.forEach(function (r, ri) {
+      var subj = findSubject(r.name) || r.alt.map(findSubject).filter(Boolean)[0];
+      var doneN = 0;
+      if (subj) for (var i = 0; i < subj.items.length && subj.items[i].done; i++) doneN++;
+      var allDone = subj && subj.items.length && subj.items.every(function (x) { return x.done; });
+      var opts = [['0', t('in_not_started')]].concat(r.units.slice(0, -1).map(function (u, i) { return [String(i + 1), t('in_upto', { u: u })]; })).concat([['all', t('in_all_done')]]);
+      var cur = allDone ? 'all' : String(doneN);
+      body.push(h('div', { class: 'prog-row' }, h('b', null, r.name), sel('pr-' + ri, cur, opts, function (v) {
+        var s2 = subj || ensureSubject(r.name, /فيزياء|رياضيات|كيمياء|physics|math|chem/i.test(r.name) ? 3 : 2);
+        if (!s2.items.length) r.units.forEach(function (u) { s2.items.push({ id: rid(), title: str(u, 100), done: false }); });
+        var k = v === 'all' ? s2.items.length : num(v, 0);
+        s2.items.forEach(function (it, i) { it.done = i < k; });
+        commit('core'); renderIntro();
+      })));
+    });
+    if (curr.data) body.push(h('p', { class: 'sm muted' }, t('in_curr_src', { d: fmtDate(curr.data.checked, { day: 'numeric', month: 'long' }) })));
+  } else {
+    var A = P.about || {}, setA = function (k, v) { var o = Object.assign({}, S.core.profile.about); o[k] = v; S.core.profile.about = o; commit('core'); renderIntro(); };
+    var subsAll = S.core.subjects.map(function (s) { return s.name; });
+    body = [h('p', { class: 'muted' }, t('in_3b')),
+      h('span', { class: 'lbl2' }, t('p_sdays')),
+      chipSet([6, 0, 1, 2, 3, 4, 5].map(function (d) { return [d, dayShort(d)]; }), function (d) { return (P.schoolDays || []).indexOf(d) >= 0; }, function (d) { var arr = (P.schoolDays || []).filter(function (x) { return x !== d; }); if (arr.length === (P.schoolDays || []).length) arr.push(d); setP('schoolDays', arr); renderIntro(); }, true),
+      (P.schoolDays || []).length ? h('div', { class: 'form-grid' },
+        fld(t('p_shours') + ' · ' + t('l_from'), inp('i-ss', P.schoolStart, function (v) { if (toMin(v) != null) setP('schoolStart', v); }, { type: 'time' })),
+        fld(t('p_shours') + ' · ' + t('l_to'), inp('i-se', P.schoolEnd, function (v) { if (toMin(v) != null) setP('schoolEnd', v); }, { type: 'time' }))) : null,
+      h('div', { class: 'form-grid' },
+        fld(t('p_wake'), inp('i-wake', P.wakeNote || '', function (v) { setP('wakeNote', str(v, 80)); }, { maxlength: '80', placeholder: t('p_wake_ph') })),
+        fld(t('p_sleep'), inp('i-sleep', P.sleepNote || '', function (v) { setP('sleepNote', str(v, 80)); }, { maxlength: '80', placeholder: t('p_sleep_ph') }))),
+      h('span', { class: 'lbl2' }, t('ab_focus')),
+      chipSet([['morning', t('ab_f_m')], ['afternoon', t('ab_f_a')], ['night', t('ab_f_n')], ['varies', t('ab_varies')]], function (v) { return A.focus === v; }, function (v) { setA('focus', v); }),
+      h('span', { class: 'lbl2' }, t('ab_span')),
+      chipSet([['short', t('ab_s_s')], ['medium', t('ab_s_m')], ['long', t('ab_s_l')]], function (v) { return A.span === v; }, function (v) { setA('span', v); }),
+      h('span', { class: 'lbl2' }, t('ab_phone')),
+      chipSet([['a lot', t('ab_p_a')], ['some', t('ab_p_s')], ['little', t('ab_p_l')]], function (v) { return A.phone === v; }, function (v) { setA('phone', v); }),
+      subsAll.length ? h('span', { class: 'lbl2' }, t('ab_weak')) : null,
+      subsAll.length ? chipSet(subsAll.map(function (n) { return [n, n]; }), function (n) { return (A.weak || []).indexOf(n) >= 0; }, function (n) { var w = (A.weak || []).filter(function (x) { return x !== n; }); if (w.length === (A.weak || []).length) w.push(n); setA('weak', w); }, true) : null,
+      fld(t('ab_goal'), inp('i-goal', P.goal || '', function (v) { setP('goal', str(v, 80)); }, { maxlength: '80', placeholder: t('ab_goal_ph') }), true),
+      fld(t('ab_busy'), h('textarea', { id: 'i-busy', rows: '2', maxlength: '400', placeholder: t('ab_busy_ph'), value: P.busy || '', onchange: function (e) { setP('busy', str(e.target.value, 400)); } }), true)];
+  }
+  var dots = h('div', { class: 'in-dots' }); for (var i = 0; i < INTRO_N; i++) dots.append(h('span', { class: i === st ? 'on' : i < st ? 'done' : '' }));
+  openModal(h('div', { class: 'section intro' },
+    h('div', { class: 'sheet-h' }, h('h2', null, t('in_t' + st)), h('button', { class: 'iconbtn', type: 'button', 'aria-label': t('close'), onclick: closeModal }, ico('x'))),
+    dots, body,
+    h('div', { class: 'row-btns in-nav' },
+      st > 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: function () { blurActive(); intro.step--; renderIntro(); } }, t('in_back')) : null,
+      st < INTRO_N - 1 ? h('button', { class: 'btn primary big', type: 'button', onclick: function () { blurActive(); intro.step++; renderIntro(); } }, t('in_next'))
+        : h('button', { class: 'btn primary big', type: 'button', onclick: function () { blurActive(); closeModal(); finishIntro(); } }, ico('spark'), t('in_finish')))));
+}
+function finishIntro() {
+  S.chat.interview = 'done'; commit('chat');
+  setView('week');
+  if (!S.core.lessons.length && !S.core.subjects.some(function (s) { return s.items.some(function (i) { return !i.done; }); })) { toast(t('need_data'), 5000); return; }
+  makeRoadmap(false).then(function () { return makePlan(aiUsable() ? 'ai' : 'quick'); });
+}
+
+/* ----- the roadmap to the exams: every remaining unit placed in a week, then revision ----- */
+function examDay() { var p = S.core.profile; return isDate(p.examDate) && p.examDate > today() ? p.examDate : null; }
+function revisionStart() { var e = examDay(); return e ? addDays(e, -28) : null; }
+function itemById(id) {
+  var out = null;
+  S.core.subjects.forEach(function (s) { s.items.forEach(function (i) { if (i.id === id) out = { subject: s.name, title: i.title, done: i.done }; }); });
+  return out;
+}
+function roadmapWeeks() {
+  var e = examDay(); if (!e) return [];
+  var ws = weekStartOf(today(), num(S.core.profile.weekStart, 6)), rs = revisionStart(), out = [], k = knowNow(), dates = k ? knowDates(k) : [];
+  for (var d = ws; d < e && out.length < 60; d = addDays(d, 7)) {
+    var end = addDays(d, 6), notes = dates.filter(function (x) { return x.date >= d && x.date <= end; }).map(function (x) { return x.date + ': ' + (x.en || x.ar); });
+    out.push({ week: d, revision: d >= rs, notes: notes });
+  }
+  return out;
+}
+function buildRoadmapData() {
+  var P = S.core.profile, L = [];
+  L.push('STUDENT: ' + JSON.stringify({ stage: P.stage, track: P.track, today: today(), examDate: examDay(), examDateOfficial: !!P.examOfficial, language: langName(), goal: P.goal || '' }));
+  L.push('ABOUT: ' + JSON.stringify(aboutForAI()));
+  L.push('LESSONS (weekly private lessons): ' + (S.core.lessons.length ? S.core.lessons.map(function (l) { return l.subject + ' ' + DAYS.en[l.day] + ' ' + l.start + '-' + l.end; }).join('; ') : 'none'));
+  L.push('SCHOOL DAYS: ' + ((P.schoolDays || []).map(function (d) { return DAYS.en[d]; }).join(', ') || 'none'));
+  L.push('REVISION_START: ' + revisionStart());
+  L.push('WEEKS:');
+  roadmapWeeks().forEach(function (w) { L.push(JSON.stringify(w)); });
+  L.push('SUBJECTS (units left, in order, as [id] title; finished units are not listed):');
+  S.core.subjects.forEach(function (s) {
+    var left = s.items.filter(function (i) { return !i.done; }), fin = s.items.length - left.length;
+    if (!left.length) return;
+    L.push('- ' + s.name + ' (difficulty ' + clamp(num(s.difficulty, 2), 1, 3) + '/3, ' + fin + ' of ' + s.items.length + ' units finished): ' + left.map(function (i) { return '[' + i.id + '] ' + i.title; }).join('; '));
+  });
+  var rs = realityStats(); L.push('REALITY (last 14 days): ' + (rs ? JSON.stringify(rs) : 'no history yet'));
+  var mem = memoryText(); if (mem) L.push('WHAT YOU KNOW ABOUT THE STUDENT:\n' + mem);
+  return L.join('\n');
+}
+var roadBusy = false;
+function makeRoadmap(fromChat) {
+  if (roadBusy) return Promise.resolve();
+  if (!examDay()) { toast(t('rm_no_exam'), 6000); return Promise.resolve(); }
+  if (!S.core.subjects.some(function (s) { return s.items.some(function (i) { return !i.done; }); })) { toast(t('rm_no_units'), 6000); return Promise.resolve(); }
+  if (!aiUsable()) { quickRoadmap(); return Promise.resolve(); }
+  roadBusy = true; busy.planMsg = t('rm_making'); busy.plan = true; renderBanner();
+  return aiStream('roadmap', { data: buildRoadmapData(), stage: S.core.profile.stage, track: S.core.profile.track }, null).then(function (fin) {
+    var res = parseJsonLoose(fin.text);
+    if (!res || !Array.isArray(res.weeks)) throw { code: 'invalid_json' };
+    S.core.roadmap = { at: Date.now(), source: 'ai', summary: stripDurations(str(res.summary, 700)), weeks: res.weeks.filter(function (w) { return w && isDate(w.start); }).slice(0, 60).map(function (w) {
+      return { start: w.start, title: stripDurations(str(w.title, 120)), revision: !!w.revision, note: stripDurations(str(w.note, 240)), items: (Array.isArray(w.items) ? w.items : []).slice(0, 12).map(function (x) { return { item: str(x && x.item, 40), subject: str(x && x.subject, 40), what: stripDurations(str(x && x.what, 120)) }; }).filter(function (x) { return x.item && itemById(x.item); }) };
+    }) };
+    commit('core');
+    if (fromChat) { S.chat.msgs.push({ id: rid(), r: 'a', t: t('rm_ready') + (S.core.roadmap.summary ? '\n' + S.core.roadmap.summary : ''), at: Date.now(), planReady: true }); commit('chat'); }
+    toast(t('rm_ready'), 4000);
+  }).catch(function (e) {
+    if (e && e.code === 'cancelled') return;
+    quickRoadmap(); toast(aiErrText(e) + ' ' + t('rm_quick'), 7000);
+  }).then(function () { roadBusy = false; busy.plan = false; scheduleRender(); });
+}
+// Without AI: spread each subject's units evenly over the weeks before revision.
+function quickRoadmap() {
+  var weeks = roadmapWeeks(), study = weeks.filter(function (w) { return !w.revision; });
+  if (!study.length) return;
+  var out = weeks.map(function (w) { return { start: w.week, title: w.revision ? t('rm_rev') : '', revision: w.revision, note: '', items: [] }; });
+  S.core.subjects.forEach(function (s) {
+    var left = s.items.filter(function (i) { return !i.done; });
+    left.forEach(function (it, i) { var wi = Math.min(study.length - 1, Math.floor(i * study.length / left.length)); out[wi].items.push({ item: it.id, subject: s.name, what: '' }); });
+  });
+  S.core.roadmap = { at: Date.now(), source: 'quick', summary: '', weeks: out };
+  commit('core');
+}
+function roadmapNow() {
+  var R = S.core.roadmap; if (!R || !R.weeks) return null;
+  var d = today();
+  return R.weeks.find(function (w) { return w.start <= d && d < addDays(w.start, 7); }) || null;
+}
+// How many units should be finished by now (weeks already over) but aren't.
+function roadmapStatus() {
+  var R = S.core.roadmap; if (!R || !R.weeks) return null;
+  var d = today(), all = 0, done = 0, late = 0;
+  R.weeks.forEach(function (w) { w.items.forEach(function (x) { var it = itemById(x.item); if (!it) return; all++; if (it.done) done++; else if (addDays(w.start, 7) <= d) late++; }); });
+  return { total: all, done: done, behind: late };
+}
+function roadmapForAI() {
+  var R = S.core.roadmap; if (!R || !R.weeks) return 'none yet';
+  var w = roadmapNow(), st = roadmapStatus(), next = w ? R.weeks[R.weeks.indexOf(w) + 1] : null;
+  var fmtW = function (x) { return x ? x.start + (x.revision ? ' (revision)' : '') + ': ' + (x.items.map(function (i) { var it = itemById(i.item); return it ? '[' + i.item + '] ' + it.subject + ': ' + it.title + (it.done ? ' [done]' : '') : ''; }).filter(Boolean).join('; ') || x.title || 'catch-up') : 'none'; };
+  return 'this week ' + fmtW(w) + ' | next week ' + fmtW(next) + ' | units finished ' + st.done + ' of ' + st.total + ' in the roadmap, ' + st.behind + ' behind schedule';
+}
+function aboutForAI() {
+  var P = S.core.profile, A = P.about || {};
+  return { focusBest: A.focus || '', focusSpan: A.span || '', phoneDistraction: A.phone || '', weakSubjects: A.weak || [], goal: P.goal || '', otherCommitments: P.busy || '', wake: P.wakeNote || '', sleep: P.sleepNote || '' };
+}
+function roadmapCard() {
+  var R = S.core.roadmap, e = examDay();
+  var card = h('div', { class: 'card section roadmap' }, h('div', { class: 'sec-t' }, h('span', { class: 'grow' }, '🗺️ ' + t('rm_t')), R ? h('button', { class: 'btn ghost sm', type: 'button', disabled: roadBusy, onclick: function () { makeRoadmap(false); } }, t('rm_redo')) : null));
+  if (!R || !R.weeks || !R.weeks.length) {
+    card.append(h('p', { class: 'muted' }, e ? t('rm_none', { n: Math.max(1, Math.round(daysBetween(today(), e) / 7)) }) : t('rm_no_exam')),
+      h('div', null, h('button', { class: 'btn primary', type: 'button', disabled: roadBusy || !e, onclick: function () { makeRoadmap(false); } }, ico('spark'), t('rm_make'))));
+    return card;
+  }
+  var st = roadmapStatus(), w = roadmapNow();
+  card.append(h('div', { class: 'rm-top' },
+    h('span', { class: 'chip ' + (st.behind ? 'warn' : 'ok') }, st.behind ? t('rm_behind', { n: st.behind }) : t('rm_ontrack')),
+    h('span', { class: 'sm muted' }, t('rm_progress', { a: st.done, b: st.total }))),
+    h('div', { class: 'meter' }, h('i', { style: 'width:' + (st.total ? Math.round(st.done / st.total * 100) : 0) + '%' })));
+  if (R.summary) card.append(h('p', { class: 'sm' }, R.summary));
+  var itemRow = function (x) { var it = itemById(x.item); if (!it) return null; return h('li', { class: it.done ? 'done' : '' }, h('span', { class: 'rm-chk', 'aria-hidden': 'true' }, it.done ? '✓' : ''), h('span', null, h('b', null, it.subject + ': '), it.title, x.what ? h('span', { class: 'muted sm' }, ' · ' + x.what) : null)); };
+  if (w) card.append(h('div', { class: 'rm-week now' }, h('span', { class: 'lbl2' }, t('rm_this_week') + (w.title ? ' · ' + w.title : '')), w.items.length ? h('ul', null, w.items.map(itemRow)) : h('p', { class: 'sm muted' }, w.revision ? t('rm_rev') : t('rm_catchup'))));
+  var later = R.weeks.filter(function (x) { return x !== w && addDays(x.start, 7) > today(); });
+  if (later.length) card.append(h('details', { class: 'rm-all' }, h('summary', null, t('rm_all', { n: later.length })), later.map(function (x) {
+    return h('div', { class: 'rm-week' + (x.revision ? ' rev' : '') }, h('span', { class: 'lbl2' }, fmtDate(x.start, { day: 'numeric', month: 'short' }) + (x.title ? ' · ' + x.title : x.revision ? ' · ' + t('rm_rev') : '')),
+      x.items.length ? h('ul', null, x.items.map(itemRow)) : null, x.note ? h('p', { class: 'sm muted' }, x.note) : null);
+  })));
+  return card;
+}
+
 /* ----- auto-update: an open app picks up a new deploy by itself ----- */
 var upd = { loaded: null, ready: false };
 function checkVersion() {
@@ -3733,7 +4065,7 @@ function applyUpdate() {
 }
 document.addEventListener('visibilitychange', function () {
   if (upd.ready && quietMoment()) applyUpdate(); // while the app is in the background, or the moment you come back to it
-  else if (document.visibilityState === 'visible') { checkVersion(); autoKnow(); }
+  else if (document.visibilityState === 'visible') { checkVersion(); autoKnow(); checkAppUpdate(); }
 });
 
 /* ----- modal, toast, confirm ----- */

@@ -188,8 +188,16 @@ const cur = await (await call('/curriculum?stage=g12&track=science', A)).json();
 ok('students read their track syllabus', cur.found === true && cur.subjects[0].units.length === 3 && cur.track === 'science', cur);
 const cc = await stream('/ai/chat', A, { message: 'I finished physics chapter 1', data: 'x', stage: 'g12', track: 'science' });
 ok('the coach gets the syllabus for the track', cc.done && JSON.parse(cc.done.text).reply.includes('[curriculum]'), cc.done);
-const cn = await stream('/ai/chat', A, { message: 'hi', data: 'x', stage: 'g12', track: 'literary' });
-ok('no syllabus is sent for a track without one', cn.done && !JSON.parse(cn.done.text).reply.includes('[curriculum]'), cn.done);
+const cn = await stream('/ai/chat', A, { message: 'hi', data: 'x', stage: 'uni', track: 'science' });
+ok('no syllabus is sent for a stage without one', cn.done && !JSON.parse(cn.done.text).reply.includes('[curriculum]'), cn.done);
+
+// Roadmap to the exams, and the Android update check (GitHub's latest release)
+const rmData = 'STUDENT: {"language":"English"}\nREVISION_START: 2027-05-29\nWEEKS:\n{"week":"2026-12-05","revision":false,"notes":[]}\n{"week":"2026-12-12","revision":false,"notes":[]}\nSUBJECTS:\n- Physics: [abc123] Ch.4; [def456] Ch.5';
+const rm = await stream('/ai/roadmap', A, { data: rmData, stage: 'g12', track: 'science' });
+const rmJson = rm.done && JSON.parse(rm.done.text);
+ok('the roadmap places units in every week', rmJson && rmJson.weeks.length === 2 && rmJson.weeks[0].items[0].item === 'abc123' && rmJson.summary.includes('[facts]'), rm.done || rm.error);
+const latest = await (await fetch(BASE + '/api/app-latest')).json();
+ok('the app can read the newest release from GitHub', /^\d+(\.\d+)+$/.test(latest.version || '') && /^https:\/\/github\.com\/Dolseca\/gadwal\//.test(latest.url || ''), latest);
 
 const cron = await fetch(BASE + '/__scheduled?cron=23+*/3+*+*+*').catch(() => null);
 ok('the scheduled refresh runs (needs wrangler dev --test-scheduled)', cron && cron.ok, cron && cron.status);

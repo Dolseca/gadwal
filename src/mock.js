@@ -33,7 +33,7 @@ export function mockCurriculum() {
 }
 
 export async function mockStream(kind, params, send) {
-  const facts = (params.system || []).some((b) => /^CURRENT FACTS/.test(b.text || ''));
+  const facts = (params.system || []).some((b) => /CURRENT FACTS about/.test(b.text || ''));
   const interview = (params.system || []).some((b) => /GETTING-TO-KNOW-YOU/.test(b.text || ''));
   const curr = (params.system || []).some((b) => /CURRICULUM: the official/.test(b.text || ''));
   const arabic = /Egyptian Arabic/.test(JSON.stringify(params.system || '') + JSON.stringify(params.messages));
@@ -63,6 +63,14 @@ export async function mockStream(kind, params, send) {
       } catch {}
     }
     out = JSON.stringify({ summary: (arabic ? 'وضع التجربة: خطة تجريبية.' : 'Test mode: a stand-in plan.') + (facts ? ' [facts]' : ''), tips: [arabic ? 'حط مفتاح الـ API علشان خطة حقيقية.' : 'Add your API key to get a real plan.'], days });
+  } else if (kind === 'roadmap') {
+    const data = params.messages[0].content, weeks = [];
+    const ids = [...data.matchAll(/\[([a-z0-9]+)\]/g)].map((m) => m[1]);
+    for (const line of data.split('\n')) {
+      if (!line.startsWith('{"week"')) continue;
+      try { const w = JSON.parse(line); weeks.push({ start: w.week, title: (arabic ? 'أسبوع تجريبي ' : 'Test week ') + (weeks.length + 1), revision: !!w.revision, items: ids.length ? [{ subject: '', item: ids[weeks.length % ids.length], what: arabic ? 'افهمه وحل' : 'learn and solve' }] : [], note: '' }); } catch {}
+    }
+    out = JSON.stringify({ summary: (arabic ? 'وضع التجربة: خطة تجريبية لحد الامتحان.' : 'Test mode: a stand-in roadmap.') + (facts ? ' [facts]' : ''), weeks });
   } else if (kind === 'study') {
     const n = params.messages.at(-1).content.filter((c) => c.type === 'image').length;
     out = 'Test mode: the real study helper is off, so this is a stand-in answer.' + (n ? ' I received ' + n + ' photo(s).' : '') + (facts ? ' [facts]' : '') + '\n\n1. Step one.\n2. Step two.';

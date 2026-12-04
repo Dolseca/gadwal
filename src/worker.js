@@ -1,7 +1,7 @@
 // Gadwal server: serves the app, keeps each person's data, and talks to Claude
 // with the owner's API key so friends never need a Claude account.
 import Anthropic from '@anthropic-ai/sdk';
-import { CHAT_RULES, INTERVIEW_RULES, PLAN_RULES, STUDY_RULES, STAGE_NAMES, TRACK_NAMES, curriculumPrompt, tipPrompt, examPrompt, knowledgePrompt, proofPrompt, CHAT_SCHEMA, PLAN_SCHEMA, PROOF_SCHEMA } from './prompts.js';
+import { CHAT_RULES, INTERVIEW_RULES, PLAN_RULES, ROADMAP_RULES, ROADMAP_SCHEMA, STUDY_RULES, STAGE_NAMES, TRACK_NAMES, curriculumPrompt, tipPrompt, examPrompt, knowledgePrompt, proofPrompt, CHAT_SCHEMA, PLAN_SCHEMA, PROOF_SCHEMA } from './prompts.js';
 import { mockStream, mockExam, mockKnowledge, mockCurriculum } from './mock.js';
 
 const DOC_NAMES = ['core', 'plan', 'log', 'chat', 'study', 'memory'];
@@ -105,12 +105,31 @@ async function usageToday(env, uid) {
   return out;
 }
 
+// ---------- the newest Android app, from the GitHub repo's latest release (cached, so GitHub's limits never bite)
+async function appLatest(env) {
+  const repo = env.APP_REPO || 'Dolseca/gadwal';
+  try {
+    const r = await fetch('https://api.github.com/repos/' + repo + '/releases/latest', {
+      headers: { 'user-agent': 'gadwal-update-check', accept: 'application/vnd.github+json' },
+      cf: { cacheTtl: 900, cacheEverything: true }
+    });
+    if (!r.ok) return json({ version: '' });
+    const rel = await r.json();
+    const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name || ''));
+    const version = String(rel.tag_name || '').replace(/^v/i, '');
+    return json({ version: /^\d+(\.\d+)*$/.test(version) ? version : '', url: apk ? 'https://github.com/' + repo + '/releases/latest/download/' + apk.name : 'https://github.com/' + repo + '/releases/latest', notes: clip(rel.body, 600) });
+  } catch {
+    return json({ version: '' });
+  }
+}
+
 // ---------- routes
 async function route(request, env, ctx, url) {
   const p = url.pathname, m = request.method;
   // Public: which version of the app is live (changes on every deploy).
   if (p === '/api/version' && m === 'GET') return json({ version: (env.CF_VERSION_METADATA && env.CF_VERSION_METADATA.id) || 'dev' });
   if (p === '/api/register' && m === 'POST') return register(request, env);
+  if (p === '/api/app-latest' && m === 'GET') return appLatest(env);
   const user = await auth(request, env);
   if (!user) throw new HttpError(401, 'unauthorized');
 
@@ -125,6 +144,7 @@ async function route(request, env, ctx, url) {
   if (m === 'GET' && p === '/api/curriculum') return curriculumRoute(env, url);
   if (m === 'POST' && p === '/api/ai/chat') return aiChat(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/plan') return aiPlan(request, env, ctx, user);
+  if (m === 'POST' && p === '/api/ai/roadmap') return aiRoadmap(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/study') return aiStudy(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/tip') return aiTip(request, env, ctx, user);
 
@@ -255,6 +275,21 @@ async function aiPlan(request, env, ctx, user) {
     system: system(PLAN_RULES, await contextFor(env, b.stage, b.track)),
     messages: [{ role: 'user', content: data }],
     output_config: { effort: env.PLAN_EFFORT || 'medium', format: { type: 'json_schema', schema: PLAN_SCHEMA } }
+  });
+}
+
+// The week-by-week path to the exams: every remaining unit placed in a week, then revision.
+async function aiRoadmap(request, env, ctx, user) {
+  const b = await readJson(request, 200000);
+  const data = clip(b.data, 150000);
+  if (!data) throw new HttpError(400, 'bad_request');
+  await spend(env, user, 'plan');
+  return streamResponse(env, ctx, 'roadmap', {
+    model: env.PLAN_MODEL || 'claude-sonnet-5-5',
+    max_tokens: 32000,
+    system: system(ROADMAP_RULES, await contextFor(env, b.stage, b.track)),
+    messages: [{ role: 'user', content: data }],
+    output_config: { effort: env.PLAN_EFFORT || 'medium', format: { type: 'json_schema', schema: ROADMAP_SCHEMA } }
   });
 }
 
