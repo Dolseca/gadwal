@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gadwal",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The app itself (public/) is served as static files; /api/* runs the server code.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Tells the app which version is live, so open apps can update themselves after a deploy.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+
+  // The online database, created with `npx wrangler d1 create gadwal`.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "gadwal", "database_id": "e9c537db-031b-4dd8-b8a4-0eebd7aaa75f" }
+  ],
+
+  // Every 3 hours: refreshes the CURRENT FACTS (exam system, key dates, news) when they are older
+  // than KNOWLEDGE_DAYS. Most runs just check the date and stop.
+  "triggers": { "crons": ["23 */3 * * *"] },
+
+  // Settings you can change, then run `npm run deploy` again.
+  "vars": {
+    // How often (in days) the exam system, key dates and ministry news are looked up again.
+    "KNOWLEDGE_DAYS": "4",
+    "CHAT_MODEL": "claude-sonnet-5-5",
+    "CHAT_EFFORT": "medium",
+    "PLAN_MODEL": "claude-sonnet-5-5",
+    "PLAN_EFFORT": "medium",
+    "STUDY_MODEL": "claude-sonnet-5-5",
+    "STUDY_EFFORT": "medium",
+    "DAILY_CHAT": "60",
+    "DAILY_PLAN": "8",
+    "DAILY_STUDY": "40",
+    "DAILY_PROOF": "20",
+    // For everyone together per day, so the bill stays small even if the link spreads.
+    "DAILY_ALL_CHAT": "300",
+    "DAILY_ALL_PLAN": "30",
+    "DAILY_ALL_STUDY": "120",
+    "DAILY_ALL_PROOF": "300",
+    // New phones that can join per day (in total, and from one network).
+    "DAILY_SIGNUPS": "60",
+    "DAILY_SIGNUPS_PER_IP": "10",
+    "MAX_FRIENDS": "30"
+  }
+
+  // Secrets are NOT stored here. Set them with:
+  //   npx wrangler secret put ANTHROPIC_API_KEY
+  //   npx wrangler secret put ADMIN_CODE
+}

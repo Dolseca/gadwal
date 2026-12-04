@@ -1,0 +1,25 @@
+{
+  "appId": "app.gadwal.planner",
+  "appName": "Gadwal",
+  "webDir": "app-shell",
+  "server": {
+    "url": "https://gadwal.dot-wars-cloudflare.workers.dev",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "appendUserAgent": "GadwalApp/1.2",
+    "allowMixedContent": false,
+    "backgroundColor": "#F4F6FA"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_gadwal",
+      "iconColor": "#14223D"
+    }
+  }
+}

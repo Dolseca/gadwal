@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gadwal</string>
+    <string name="title_activity_main">Gadwal</string>
+    <string name="package_name">app.gadwal.planner</string>
+    <string name="custom_url_scheme">app.gadwal.planner</string>
+</resources>

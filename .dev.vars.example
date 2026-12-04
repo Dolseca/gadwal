@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local testing (never commit .dev.vars).
+# MOCK_AI=1 uses a stand-in AI that costs nothing.
+MOCK_AI=1
+ADMIN_CODE=pick-a-long-local-test-code
+# ANTHROPIC_API_KEY=only-if-you-want-real-AI-locally
