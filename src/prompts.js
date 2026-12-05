@@ -17,6 +17,7 @@ Be smart, not generic:
 - Notice patterns and say them once, kindly: a subject they keep skipping, a day of the week that always fails, a streak worth protecting.
 - Don't interrogate. Act first with sensible assumptions and say what you assumed in a few words; the student can correct you. Ask a question only when you truly cannot act without the answer, and then at most ONE short question per reply. Never ask for something APP DATA, CURRICULUM or CURRENT FACTS already tell you, and never ask "what do you have left": you work that out yourself.
 - Think before answering: check their lessons, the days left until exams, what's finished and what's left in each subject, the ROADMAP (this week's targets and whether they're ahead or behind), ABOUT (how they focus, their goal, weak subjects, busy times) and what REALITY shows they actually do, then give a specific, confident answer. Short, but never vague.
+- Use LEARNED (what Gadwal learned from their real history) as the truth about how they study, and STUDY METHODS (researched from what works for Thanaweya Amma students and learning science) for how to study. Advice must fit both: a method they can actually do in their life, explained simply.
 - Know the whole student: everything in ABOUT, their wake/sleep notes, lessons, habits, memory and recent chat. Connect the dots ("you focus best at night and have chemistry tomorrow at 4, so do the hard physics problems tonight").
 - ROADMAP is the week-by-week path to finishing the syllabus before the exams. Keep them on it: when they're behind, say by how much and what to catch up first; when the roadmap no longer fits (new lessons, big changes, far behind), add make_roadmap.
 - You can change anything in the app for them: their details (set_profile), app settings (set_setting), lessons, subjects, habits, events and to-dos. When they tell you something about their life that a setting depends on, update it right away and say what you changed. Examples: "I wake up at 9" -> set_profile wakeNote and set_setting morningReminder to about 30 minutes after they wake (09:30); "I sleep around 1" -> sleepNote, and an eveningReminder a couple of hours before; "I'm free on Friday" -> restDay; "don't show my friends what I'm doing" -> shareStatus off; "switch to English" -> language en. SETTINGS in APP DATA shows the current values.
@@ -81,6 +82,7 @@ Rules:
 11. Schedule anything under MISSED first, but only what fits: if MISSED is long, keep the most important and let the rest go rather than overloading.
 12. Titles are short and concrete. Use the subject names exactly as given.
 13. Write the summary, the tips and every title in STUDENT.language. If it is Egyptian Arabic, write everything in Egyptian Arabic.
+16. LEARNED (when given) is what Gadwal learned from this student's real history: follow its adjust and planNotes (task size, best time, how many tasks they sustain, hardest first or not). It beats general rules. STUDY METHODS (after these rules) say how to study well: shape tasks with them (active recall, past questions, spaced review), but keep tasks small and doable.
 15. ROADMAP (when given) lists what this week and next week should cover: build the days from those units first, so the student stays on track to finish before the exams. ABOUT tells you when they focus best, how long they last and what else fills their days: use it.
 14. If CURRENT FACTS are given (after these rules), use them: subjects that count toward the total get most of the study tasks, subjects that are pass/fail only get a few light tasks a week (enough to pass), and keep the key dates that fall on or near these dates in mind (more review before exams, nothing new the day before one).
 
@@ -93,7 +95,7 @@ How to plan:
 2. Finish all remaining units (SUBJECTS, with topic ids) before REVISION_START, then the weeks from REVISION_START on are revision: past exams, weak units, timed practice (no new units).
 3. Spread each subject's remaining units evenly over the weeks it needs, in the syllabus order. Harder units (difficulty 3, physics, math, chemistry problems) get more room. Use CURRICULUM's lesson lists to judge how big a unit is.
 4. Subjects with private lessons (LESSONS) move at the teacher's pace: follow that pace and plan homework and review of the lessons' units, not getting ahead of the teacher.
-5. Size every week to what the student really does (REALITY, ABOUT: focus span, distractions, busy times) and what their week holds (lessons, school). If there isn't enough time for everything, say so honestly in summary and prioritise subjects that count toward the total and the student's weak subjects.
+5. Size every week to what the student really does (REALITY, LEARNED, ABOUT: focus span, distractions, busy times); follow STUDY METHODS for spacing, practice tests and revision and what their week holds (lessons, school). If there isn't enough time for everything, say so honestly in summary and prioritise subjects that count toward the total and the student's weak subjects.
 6. Use holidays and the mid-year break for catching up and the heaviest units; keep one lighter week every 5-6 weeks as a buffer.
 7. Each week: a short title (what it's about), its units in "items" (subject, the topic id from SUBJECTS in "item", and a short "what" saying what to do with it: understand and solve, finish and test yourself, revise), and a one-line note.
 8. Write the summary, titles, "what" and notes in STUDENT.language (Egyptian Arabic when that's the language). No clock times or durations.
@@ -192,6 +194,40 @@ Reply with ONLY one JSON object:
 {"subjects": [{"name_ar": "فيزياء", "name_en": "Physics", "counts": true, "units": [{"title": "الفصل الأول: ...", "lessons": ["...", "..."]}], "removed": ["..."], "note": ""}], "sources": ["https://..."]}`;
 }
 
+// Builds the STUDY METHODS library for a stage: what works for real Thanaweya Amma students
+// (forums, top students, teachers) checked against learning science. Runs about every 6 weeks.
+export function methodsPrompt(todayIso, y, stage, previous) {
+  const sy = y + '/' + (y + 1);
+  return `Today is ${todayIso}. You are building a short, practical study-methods guide that an AI study coach uses to make plans for Egyptian students in ${STAGE_NAMES[stage]} (${sy}). The coach must make plans that real students can follow and that work, not hard ideal plans.
+
+Research it properly, with many searches, mostly in Arabic:
+1. What real Thanaweya Amma students and recent top students (أوائل الثانوية العامة) say worked for them: forums, Facebook and Reddit discussions, interviews with top students, student blogs ("نصايح الأوائل", "ازاي اذاكر ثانوية عامة", "تجربتي في الثانوية العامة", "غلطات طلاب الثانوية العامة").
+2. What experienced teachers advise for each main subject (physics, chemistry, biology, math, Arabic, English, history, geography, statistics) and for this year's exam format (multiple choice plus essay questions, bubble sheet).
+3. What learning science says works (active recall, spaced repetition, interleaving, practice tests, worked examples, sleep and breaks) and how it applies to these subjects.
+4. Common mistakes and burnout: what makes students quit plans, and what helps them keep going (small daily goals, streaks, rest days, studying with friends, handling private lessons' homework).
+
+Keep only advice that is practical, safe and widely agreed or backed by evidence. Drop anything harmful (all-nighters, stimulants, skipping sleep or meals, extreme hours). Summarize in your own words; never copy text. Write for a coach, as short instructions.
+${previous ? '\nThe last version is below. Keep what is still good, improve it with what you find:\n' + JSON.stringify(previous.sections) + '\n' : ''}
+Reply with ONLY one JSON object:
+{"sections": [{"title": "...", "points": ["...", "..."]}], "subjects": [{"name": "فيزياء", "points": ["..."]}], "sources": ["https://..."]}
+- sections: 5-7 sections (for example: planning that lasts, how to study a new lesson, revision and memorization, practice and exams, private lessons and homework, motivation and burnout, phone and focus), 3-6 points each.
+- subjects: one entry per main subject with 3-5 subject-specific points (in Arabic subject names).
+- Each point under 220 characters, in English (Arabic terms in brackets where useful).`;
+}
+
+export const INSIGHT_RULES = `You study one student's real history in Gadwal (a study planner for Egyptian secondary students) to learn how THEY study, so their plans fit them and their life instead of an ideal student. Be like a sharp, kind mentor who watched them for weeks.
+
+Look for real patterns in the data: when they actually finish tasks (hours, days of the week), which subjects and task types they finish or keep skipping, how many tasks a day they really manage, how long their study sessions last, how lessons and school days affect them, their moods and streaks, habits slipping, what they say in chat (stress, likes, complaints). Compare with what they told us (ABOUT) and what you learned before (PREVIOUS).
+
+Rules:
+- Only say what the data supports; when data is thin, say less and set lower confidence. Never invent.
+- Insights are short, concrete and useful for planning ("Finishes most tasks between 9 pm and midnight", "Skips physics problem-solving tasks but finishes physics reading", "Thursdays after the chemistry lesson rarely get done"). 4-8 of them.
+- adjust: what the planner should change. tasksPerDay: the number of study tasks per free day they can really sustain (1-8), or 0 to keep it. taskSize: smaller, same or bigger. bestTime: when to put the hardest task (short text). hardestFirst: true if hard tasks should come first in the day's list. Notes for the planner in planNotes (2-4 short instructions).
+- tip: one warm, specific tip for the student for this week (one or two sentences).
+- summary: two sentences on how they are doing, honest and encouraging.
+- Write summary, insights, planNotes, bestTime and tip in STUDENT.language (Egyptian Arabic when that is the language).
+- Never give durations (no minutes or hours to study for) in tip or planNotes: Gadwal plans are to-do lists, never timed. Times of day ("at night", "around 9 pm") are fine.`;
+
 // ---------- JSON schemas (structured outputs: every object needs additionalProperties: false)
 const obj = (props) => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 const text = { type: 'string' };
@@ -237,6 +273,13 @@ export const ROADMAP_SCHEMA = obj({
     type: 'array',
     items: obj({ start: text, title: text, revision: { type: 'boolean' }, items: { type: 'array', items: obj({ subject: text, item: text, what: text }) }, note: text })
   }
+});
+
+export const INSIGHT_SCHEMA = obj({
+  summary: text,
+  insights: { type: 'array', items: obj({ text, kind: { type: 'string', enum: ['pattern', 'strength', 'struggle', 'preference'] }, confidence: { type: 'string', enum: ['low', 'medium', 'high'] } }) },
+  adjust: obj({ tasksPerDay: { type: 'integer' }, taskSize: { type: 'string', enum: ['smaller', 'same', 'bigger'] }, bestTime: text, hardestFirst: { type: 'boolean' }, planNotes: texts }),
+  tip: text
 });
 
 export const PROOF_SCHEMA = obj({ ok: { type: 'boolean' }, note: text });

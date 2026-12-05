@@ -372,6 +372,24 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px}
 .subj-h select{padding:5px 8px;font-size:13px;border-radius:9px}
 .item label{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 .item.done label{text-decoration:line-through;color:var(--ink2)}
+/* hero, tip, learned */
+.hero{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,color-mix(in oklab,var(--hl) 30%,var(--card)),var(--card) 70%);border:1.5px solid var(--ink);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.hero.all{background:linear-gradient(135deg,color-mix(in oklab,var(--ok) 22%,var(--card)),var(--card) 70%)}
+.hero-prog{position:relative;width:72px;height:72px;flex:none;display:grid;place-items:center}
+.hero-prog.empty{font-size:34px;background:var(--soft);border-radius:50%}
+.hero-ring{position:absolute;inset:0;width:100%;height:100%}
+.hero-ring .r-bg{stroke:var(--soft)} .hero-ring .r-fg{stroke:var(--pen);transition:stroke-dashoffset .5s ease}
+.hero.all .hero-ring .r-fg{stroke:var(--ok)}
+.hero-n{font:700 17px var(--f-display);position:relative}
+.hero-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.hero-h{font:600 22px/1.25 var(--f-display)}
+.hero .metas{margin-top:2px}
+.tip-card{display:flex;align-items:flex-start;gap:10px;background:color-mix(in oklab,var(--hl) 22%,var(--card));border:1px solid color-mix(in oklab,var(--hl) 60%,var(--line));border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55}
+.tip-card .grow{flex:1}
+.lr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lr-list li{display:flex;align-items:flex-start;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px}
+.lr-list .grow{flex:1}
+.lr-ic{flex:none;width:20px;text-align:center}
 /* set-up and roadmap */
 .qchip.on{background:var(--pen);color:var(--pen-ink);border-color:var(--pen)}
 .intro{gap:14px}
@@ -919,7 +937,16 @@ en: {
   rm_make: 'Make my roadmap', rm_redo: 'Redo', rm_making: 'Planning every week until the exams…', rm_ready: 'Your roadmap to the exams is ready.',
   rm_quick: 'Made a simple roadmap without AI.', rm_no_exam: 'Gadwal needs your exam date for the roadmap (Me → About you).', rm_no_units: 'Add your subjects and how far you got first.',
   rm_behind: '{n} units behind', rm_ontrack: 'On track', rm_progress: '{a} of {b} units done', rm_this_week: 'This week',
-  rm_rev: 'Revision', rm_catchup: 'Catch up and review', rm_all: 'All the coming weeks ({n})'
+  rm_rev: 'Revision', rm_catchup: 'Catch up and review', rm_all: 'All the coming weeks ({n})',
+  lr_t: 'How Gadwal understands you', lr_none: 'After a few days of using your plan, Gadwal looks at what you really finish, when, and what you skip, and shapes your plans around it.',
+  lr_now: 'Look again now', lr_busy: 'Looking at your history…', lr_done: 'Gadwal updated what it knows about how you study.',
+  lr_tasks: '{n} tasks a day', lr_smaller: 'smaller tasks', lr_bigger: 'bigger tasks', lr_best: 'hardest task {s}', lr_plans: 'Your plans now:',
+  lr_changed: 'Changed your study tasks on a free day from {a} to {b}.', lr_when: 'Learned {d}. Gadwal looks again every week.', lr_tip: 'This week:',
+  ch_now: 'What do I start with now?', cp_now: 'What should I start with right now? Pick one task from today and tell me why.',
+  ch_behind: "I'm behind, help", cp_behind: "I'm {n} units behind my roadmap. Help me catch up without killing myself.",
+  ch_streak: 'Save my streak', cp_streak: "I haven't done anything today. Give me one small task to keep my streak.",
+  ch_how: 'How do I study {s}?', cp_how: 'How should I study {s} so it actually sticks? Give me a method that fits me.',
+  ch_tired: "I'm tired today", cp_tired: "I'm tired today. Lighten today's list and tell me the one thing that matters."
 },
 ar: {
   brand: 'جدول',
@@ -1147,7 +1174,16 @@ ar: {
   rm_make: 'اعمل خطتي لحد الامتحان', rm_redo: 'من الأول', rm_making: 'بيرتّب كل أسبوع لحد الامتحانات…', rm_ready: 'خطتك لحد الامتحان جاهزة.',
   rm_quick: 'عملت خطة بسيطة من غير ذكاء اصطناعي.', rm_no_exam: 'جدول محتاج ميعاد امتحانك علشان الخطة (بياناتي ← عني).', rm_no_units: 'زوّد موادك ووصلت لفين الأول.',
   rm_behind: 'متأخر {n} فصول', rm_ontrack: 'ماشي صح', rm_progress: 'خلّصت {a} من {b} فصل', rm_this_week: 'الأسبوع ده',
-  rm_rev: 'مراجعة', rm_catchup: 'تعويض ومراجعة', rm_all: 'كل الأسابيع الجاية ({n})'
+  rm_rev: 'مراجعة', rm_catchup: 'تعويض ومراجعة', rm_all: 'كل الأسابيع الجاية ({n})',
+  lr_t: 'جدول فاهمك إزاي', lr_none: 'بعد كام يوم من استخدام خطتك، جدول هيبص على إنت بتخلّص إيه فعلاً، وإمتى، وإيه اللي بتسيبه، وهيظبط خططك عليه.',
+  lr_now: 'بص تاني دلوقتي', lr_busy: 'بيبص على اللي فات…', lr_done: 'جدول حدّث اللي فاهمه عن طريقة مذاكرتك.',
+  lr_tasks: '{n} مهام في اليوم', lr_smaller: 'مهام أصغر', lr_bigger: 'مهام أكبر', lr_best: 'أصعب مهمة {s}', lr_plans: 'خططك دلوقتي:',
+  lr_changed: 'غيّرت عدد مهام اليوم الفاضي من {a} لـ {b}.', lr_when: 'اتعلمت {d}. جدول بيبص تاني كل أسبوع.', lr_tip: 'الأسبوع ده:',
+  ch_now: 'أبدأ بإيه دلوقتي؟', cp_now: 'أبدأ بإيه دلوقتي؟ اختارلي مهمة واحدة من النهارده وقولي ليه.',
+  ch_behind: 'أنا متأخر، ساعدني', cp_behind: 'أنا متأخر {n} فصول عن خطتي. ساعدني أعوّض من غير ما أموّت نفسي.',
+  ch_streak: 'عايز أحافظ على الستريك', cp_streak: 'معملتش حاجة النهارده. ادّيني مهمة صغيرة أحافظ بيها على الستريك.',
+  ch_how: 'أذاكر {s} إزاي؟', cp_how: 'أذاكر {s} إزاي علشان تثبت فعلاً؟ قولي طريقة تناسبني.',
+  ch_tired: 'أنا تعبان النهارده', cp_tired: 'أنا تعبان النهارده. خفّفلي مهام النهارده وقولي على أهم حاجة بس.'
 }};
 
 var lang = 'en';
@@ -1294,7 +1330,7 @@ function mergeDoc(n, mine, theirs) {
     var m = byId(theirs.msgs, mine.msgs).sort(function (x, y) { return (x.at || 0) - (y.at || 0); });
     return Object.assign({}, theirs, mine, { msgs: m });
   }
-  if (n === 'memory') return { notes: byId(theirs.notes, mine.notes) };
+  if (n === 'memory') return Object.assign({}, theirs, mine, { notes: byId(theirs.notes, mine.notes), insights: (mine.insights && theirs.insights ? (mine.insights.at >= theirs.insights.at ? mine.insights : theirs.insights) : mine.insights || theirs.insights) });
   if (n === 'log') {
     var days = Object.assign({}, theirs.days);
     Object.keys(mine.days || {}).forEach(function (d) {
@@ -1413,7 +1449,7 @@ function tasksFor(date) {
   var arr = S.plan.days[date];
   if (!Array.isArray(arr)) return [];
   return arr.filter(function (b) { return b && (b.title || b.subject); }).map(function (b) {
-    return { id: b.id, type: TASK_TYPES.indexOf(b.type) >= 0 ? b.type : 'study', subject: b.subject || '', title: b.title || b.subject || '', itemId: b.itemId || '', done: !!b.done, proof: b.proof || '', proofOk: b.proofOk, proofNote: b.proofNote || '' };
+    return { id: b.id, type: TASK_TYPES.indexOf(b.type) >= 0 ? b.type : 'study', subject: b.subject || '', title: b.title || b.subject || '', itemId: b.itemId || '', done: !!b.done, doneAt: b.doneAt || 0, proof: b.proof || '', proofOk: b.proofOk, proofNote: b.proofNote || '' };
   });
 }
 function countTasks(tasks, doneOnly) { return tasks.reduce(function (a, b) { return a + (STUDY[b.type] && (!doneOnly || b.done) ? 1 : 0); }, 0); }
@@ -1620,6 +1656,7 @@ function buildPlanData(infos, missed, doneToday) {
   var rs = realityStats();
   L.push('REALITY (last 14 days, what they really finish): ' + (rs ? JSON.stringify(rs) : 'no history yet, so start light and let them build up') + '. Current streak: ' + streakDays() + ' days.');
   L.push('ABOUT: ' + JSON.stringify(aboutForAI()));
+  L.push('LEARNED (from their real history): ' + insightsForAI());
   L.push('ROADMAP: ' + roadmapForAI());
   var mem = memoryText();
   if (mem) L.push('WHAT YOU KNOW ABOUT THE STUDENT:\n' + mem);
@@ -1717,6 +1754,7 @@ function buildChatPayload(text) {
     'NEXT DAYS: ' + next.join(' | '),
     'REALITY (last 14 days): ' + JSON.stringify(realityStats() || 'not enough history yet') + '; streak: ' + streakDays() + ' days in a row with at least one finished task' + (session ? '; studying right now: ' + session.title : ''),
     'ABOUT: ' + JSON.stringify(aboutForAI()),
+    'LEARNED (from their real history): ' + insightsForAI(),
     'ROADMAP (week-by-week path to finish the syllabus before the exams): ' + roadmapForAI() + (examDay() ? '; ' + daysBetween(today(), examDay()) + ' days to the first exam' : ''),
     S.chat.interview === 'on' ? 'INTERVIEW: in progress (getting to know the student).' : '',
     'WHAT YOU REMEMBER ABOUT THE STUDENT:\n' + (memoryText() || '(nothing yet)')
@@ -1861,7 +1899,7 @@ function applyActions(acts) {
             var list = S.plan.days[dd]; if (!Array.isArray(list)) return;
             var k = list.findIndex(function (x) { return x && x.id === a.id; }); if (k < 0) return;
             if (a.type === 'remove_task') { labels.push(t('act_untask', { s: list[k].title })); list.splice(k, 1); }
-            else if (!list[k].done) { list[k].done = true; markDone(dd); labels.push(t('act_done', { s: list[k].title })); logChanged = true; }
+            else if (!list[k].done) { list[k].done = true; list[k].doneAt = Date.now(); markDone(dd); labels.push(t('act_done', { s: list[k].title })); logChanged = true; }
             planChanged = true;
           });
           break;
@@ -2045,9 +2083,8 @@ function renderToday() {
   var root = $('#v-today'); root.replaceChildren();
   var d = today(), fixed = fixedFor(d), tasks = tasksFor(d), nm = nowM();
   var total = countTasks(tasks), doneN = countTasks(tasks, true);
-  var stk = streakDays();
-  root.append(headEl(dayName(dowOf(d)) + (lang === 'ar' ? '، ' : ', ') + fmtDate(d, { day: 'numeric', month: 'long' }), greeting(nm),
-    h('div', { class: 'metas' }, stk ? h('span', { class: 'chip streak' }, '🔥 ' + t('streak_n', { n: stk })) : null, examChip())));
+  root.append(heroEl(d, nm, total, doneN));
+  var tip = tipEl(); if (tip) root.append(tip);
   var sb = sessionBar(); if (sb) root.append(sb);
   var fnow = friendsNowEl(); if (fnow) root.append(fnow);
 
@@ -2066,7 +2103,6 @@ function renderToday() {
 
   var sec = h('div', { class: 'section' }, h('div', { class: 'sec-t' }, h('span', { class: 'grow' }, t('todo_today')),
     total ? h('span', { class: 'count' }, t('tasks_done', { a: doneN, b: total })) : null));
-  if (total) sec.append(h('div', { class: 'meter', role: 'img', 'aria-label': t('tasks_done', { a: doneN, b: total }) }, h('i', { style: 'width:' + Math.round(doneN / total * 100) + '%' })));
   if (!tasks.length) {
     sec.append(h('div', { class: 'empty' }, h('h3', null, t('today_empty_t')), h('p', { class: 'muted' }, t('today_empty_b')),
       h('div', { class: 'row-btns' },
@@ -2122,7 +2158,8 @@ function fixedEl(f) {
 function markDone(date) { var L = dayLog(date, true); L.t = countTasks(tasksFor(date), true); }
 function toggleDone(date, id, quiet) {
   var b = (S.plan.days[date] || []).find(function (x) { return x && x.id === id; }); if (!b) return;
-  b.done = !b.done; markDone(date); commit('plan', 'log'); sendPresence(true);
+  b.done = !b.done; if (b.done) b.doneAt = Date.now(); else delete b.doneAt;
+  markDone(date); commit('plan', 'log'); sendPresence(true);
   if (b.done && !quiet && STUDY[b.type]) {
     var tk = tasksFor(date), all = countTasks(tk) === countTasks(tk, true);
     toast((all ? '🎉 ' + t('day_done') : '✅ ' + t('nice_done')) + (streakDays() > 1 ? ' 🔥 ' + streakDays() : ''), 6000, { label: '📸 ' + t('pf_short'), fn: function () { takeProof(date, id); } });
@@ -2254,11 +2291,11 @@ function renderCoach() {
   if (busy.chat) log.append(h('div', { class: 'msg a' }, h('div', { class: 'bubble', id: 'stream' }, busy.chatText || t('thinking'))));
   var chips = $('#chips'); chips.replaceChildren();
   if (aiUsable() && !busy.chat && S.chat.interview !== 'on') {
-    [['chip_week', 'p_week', true], ['chip_plan', 'p_plan'], ['chip_missed', 'p_missed'], ['chip_quit', 'p_quit'], ['chip_review', 'p_review'], ['chip_stress', 'p_stress']].forEach(function (c) {
+    coachChips().forEach(function (c) {
       chips.append(h('button', { class: 'qchip', type: 'button', onclick: function () {
-        if (c[2]) { var ta = $('#msg'); ta.value = t(c[1]); autosize(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
-        else sendChat(t(c[1]));
-      } }, t(c[0])));
+        if (c[2]) { var ta = $('#msg'); ta.value = c[1]; autosize(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+        else sendChat(c[1]);
+      } }, c[0]));
     });
   }
   renderComposer();
@@ -2496,6 +2533,7 @@ function renderProfile() {
 
   // reminders, memory, sharing, settings (their cards keep their own content; the section gives the title)
   var rc = remindCard(); if (rc) root.append(meSec('remind', t('rem_t'), '', false, [rc]));
+  root.append(meSec('learned', t('lr_t'), S.memory.insights ? String((S.memory.insights.items || []).length) : '', true, [learnedCard()]));
   root.append(meSec('memory', t('memory_t'), S.memory.notes.length ? String(S.memory.notes.length) : '', false, [memoryCard()]));
   root.append(meSec('share', t('me_share'), '', false, [shareCard(), API.code ? deviceCard() : null]));
   if (API.me && API.me.admin) root.append(meSec('friends', t('friends_t'), '', false, [friendsCard()]));
@@ -2966,7 +3004,7 @@ function startSession(code) {
   if (cached) showApp(); else showSetup('loading');
   return apiJson('/login', { body: {}, login: true }).then(function (me) {
     API.me = me;
-    return sync().then(function () { showApp(); autoExam(); autoKnow(); presenceInit(); checkAppUpdate(); });
+    return sync().then(function () { showApp(); autoExam(); autoKnow(); presenceInit(); checkAppUpdate(); setTimeout(autoInsights, 8000); });
   }, function (e) {
     if (e.code === 'unauthorized') { forgetDevice(); return registerDevice(); }
     if (cached) { setStatus('offline'); render(); } else showSetup('error');
@@ -3274,7 +3312,11 @@ function startStudy(date, id) {
   lsSet('gadwal.session', JSON.stringify(session));
   sendPresence(true); openStudy();
 }
-function endStudy() { session = null; lsDel('gadwal.session'); sendPresence(true); scheduleRender(); }
+function endStudy() {
+  var s0 = session, mins = s0 ? Math.round((Date.now() - s0.since) / 60000) : 0;
+  if (s0 && mins >= 3) { var L = dayLog(today(), true); L.ss = (L.ss || []).concat([{ t: str(s0.title, 60), m: Math.min(mins, 600), h: new Date(s0.since).getHours() }]).slice(-12); commit('log'); }
+  session = null; lsDel('gadwal.session'); sendPresence(true); scheduleRender();
+}
 function openStudy() {
   if (!session) return;
   var timer, lock = null, timeEl = h('div', { class: 't' });
@@ -3946,6 +3988,7 @@ function buildRoadmapData() {
   var P = S.core.profile, L = [];
   L.push('STUDENT: ' + JSON.stringify({ stage: P.stage, track: P.track, today: today(), examDate: examDay(), examDateOfficial: !!P.examOfficial, language: langName(), goal: P.goal || '' }));
   L.push('ABOUT: ' + JSON.stringify(aboutForAI()));
+  L.push('LEARNED (from their real history): ' + insightsForAI());
   L.push('LESSONS (weekly private lessons): ' + (S.core.lessons.length ? S.core.lessons.map(function (l) { return l.subject + ' ' + DAYS.en[l.day] + ' ' + l.start + '-' + l.end; }).join('; ') : 'none'));
   L.push('SCHOOL DAYS: ' + ((P.schoolDays || []).map(function (d) { return DAYS.en[d]; }).join(', ') || 'none'));
   L.push('REVISION_START: ' + revisionStart());
@@ -4038,6 +4081,115 @@ function roadmapCard() {
       x.items.length ? h('ul', null, x.items.map(itemRow)) : null, x.note ? h('p', { class: 'sm muted' }, x.note) : null);
   })));
   return card;
+}
+
+/* ----- learning the student: a weekly look at their real history, so plans fit them ----- */
+var learn = { busy: false };
+function insightData() {
+  var P = S.core.profile, L = [], from = addDays(today(), -28), days = 0, userMsgs = [];
+  L.push('STUDENT: ' + JSON.stringify({ stage: P.stage, track: P.track, today: today(), examDate: examDay(), tasksPerDayNow: clamp(num(P.tasksPerDay, 4), 1, 8), language: langName(), goal: P.goal || '' }));
+  L.push('ABOUT (what they told us): ' + JSON.stringify(aboutForAI()));
+  var prev = S.memory.insights;
+  L.push('PREVIOUS (what you learned last time): ' + (prev ? JSON.stringify({ at: dstr(new Date(prev.at)), summary: prev.summary, insights: (prev.items || []).map(function (x) { return x.text; }), adjust: prev.adjust }) : 'nothing yet'));
+  L.push('LESSONS: ' + (S.core.lessons.map(function (l) { return l.subject + ' ' + DAYS.en[l.day] + ' ' + l.start + '-' + l.end; }).join('; ') || 'none') + ' | SCHOOL DAYS: ' + ((P.schoolDays || []).map(function (d) { return DAYS.en[d]; }).join(', ') || 'none'));
+  L.push('HISTORY (one line per day, last 28 days; task = type|subject|done or not|hour it was ticked):');
+  for (var d = from; d <= today(); d = addDays(d, 1)) {
+    var tk = tasksFor(d), lg = S.log.days[d] || {};
+    if (!tk.length && !lg.mood && !(lg.ss && lg.ss.length)) continue;
+    days++;
+    L.push(JSON.stringify({ date: d, day: DAYS.en[dowOf(d)], lessons: fixedFor(d).filter(function (f) { return f.type === 'lesson'; }).map(function (f) { return f.subject; }),
+      tasks: tk.map(function (b) { return b.type + '|' + (b.subject || '-') + '|' + (b.done ? 'done' : 'not') + (b.doneAt ? '|' + new Date(b.doneAt).getHours() + 'h' : '') + (b.proof ? '|photo' : ''); }),
+      sessions: (lg.ss || []).map(function (x) { return x.t + ' ' + x.m + 'min @' + x.h + 'h'; }), mood: lg.mood || null }));
+  }
+  var rs = realityStats(); L.push('REALITY (14 days): ' + (rs ? JSON.stringify(rs) : 'none') + ' | streak ' + streakDays());
+  L.push('HABITS: ' + JSON.stringify(S.core.habits.map(function (x) { return { name: x.name, kind: x.kind, progress: x.kind === 'quit' ? cleanDays(x) + ' days clean, ' + (x.slips || 0) + ' slips' : buildStreak(x) + '-day streak' }; })));
+  S.chat.msgs.filter(function (m) { return m.r === 'u' && m.t; }).slice(-15).forEach(function (m) { userMsgs.push(str(m.t, 200)); });
+  L.push('WHAT THEY SAID TO THE COACH LATELY: ' + (userMsgs.length ? JSON.stringify(userMsgs) : 'nothing'));
+  var mem = memoryText(); if (mem) L.push('COACH MEMORY NOTES:\n' + mem);
+  return { text: L.join('\n'), days: days, msgs: userMsgs.length };
+}
+function runInsights(manual) {
+  if (learn.busy || !aiUsable()) return Promise.resolve();
+  var d = insightData();
+  if (!manual && d.days < 4 && d.msgs < 8) return Promise.resolve();
+  learn.busy = true; if (manual) scheduleRender();
+  return aiStream('insights', { data: d.text, stage: S.core.profile.stage, track: S.core.profile.track }, null).then(function (fin) {
+    var r = parseJsonLoose(fin.text);
+    if (!r || !Array.isArray(r.insights)) throw { code: 'invalid_json' };
+    var A = r.adjust || {}, P = S.core.profile, was = clamp(num(P.tasksPerDay, 4), 1, 8), want = Math.round(num(A.tasksPerDay, 0)), changed = null;
+    // Adjust the daily load by at most 2 at a time, and say so.
+    if (want >= 1 && want <= 8 && want !== was) { var nv = clamp(want, was - 2, was + 2); if (nv !== was) { P.tasksPerDay = nv; changed = { from: was, to: nv }; commit('core'); } }
+    S.memory.insights = { at: Date.now(), summary: str(r.summary, 500), tip: stripDurations(str(r.tip, 300)), changed: changed,
+      items: r.insights.slice(0, 10).map(function (x) { return { id: rid(), text: str(x && x.text, 220), kind: str(x && x.kind, 20), conf: str(x && x.confidence, 10) }; }).filter(function (x) { return x.text; }),
+      adjust: { tasksPerDay: want, taskSize: str(A.taskSize, 10), bestTime: str(A.bestTime, 120), hardestFirst: !!A.hardestFirst, planNotes: (Array.isArray(A.planNotes) ? A.planNotes : []).slice(0, 5).map(function (x) { return stripDurations(str(x, 200)); }).filter(Boolean) } };
+    commit('memory');
+    if (manual) toast(t('lr_done'), 5000);
+  }).catch(function (e) { if (manual) toast(aiErrText(e), 6000); }).then(function () { learn.busy = false; scheduleRender(); });
+}
+function autoInsights() {
+  var I = S.memory.insights;
+  if (!I || Date.now() - I.at > 7 * 86400e3) runInsights(false);
+}
+function insightsForAI() {
+  var I = S.memory.insights;
+  if (!I) return 'nothing learned yet (not enough history)';
+  return JSON.stringify({ learnedOn: dstr(new Date(I.at)), summary: I.summary, insights: (I.items || []).map(function (x) { return x.text + (x.conf ? ' (' + x.conf + ')' : ''); }), adjust: I.adjust });
+}
+function learnedCard() {
+  var I = S.memory.insights, card = h('div', { class: 'card section learned' });
+  if (!I) {
+    card.append(h('p', { class: 'muted sm' }, t('lr_none')));
+  } else {
+    if (I.summary) card.append(h('p', null, I.summary));
+    if (I.items && I.items.length) card.append(h('ul', { class: 'lr-list' }, I.items.map(function (x) {
+      return h('li', { class: 'lr-' + x.kind }, h('span', { class: 'lr-ic', 'aria-hidden': 'true' }, { pattern: '🔁', strength: '💪', struggle: '⚠️', preference: '❤️' }[x.kind] || '•'), h('span', { class: 'grow' }, x.text),
+        h('button', { class: 'iconbtn sm', type: 'button', 'aria-label': t('del') + ': ' + x.text, onclick: function () { I.items = I.items.filter(function (y) { return y.id !== x.id; }); commit('memory'); } }, ico('x')));
+    })));
+    var A = I.adjust || {}, bits = [];
+    if (A.tasksPerDay) bits.push(t('lr_tasks', { n: A.tasksPerDay }));
+    if (A.taskSize === 'smaller') bits.push(t('lr_smaller')); else if (A.taskSize === 'bigger') bits.push(t('lr_bigger'));
+    if (A.bestTime) bits.push(t('lr_best', { s: A.bestTime }));
+    if (bits.length) card.append(h('p', { class: 'sm' }, h('b', null, t('lr_plans') + ' '), bits.join(' · ')));
+    if (I.changed) card.append(h('p', { class: 'sm muted' }, t('lr_changed', { a: I.changed.from, b: I.changed.to })));
+    card.append(h('p', { class: 'sm muted' }, t('lr_when', { d: fmtDate(dstr(new Date(I.at)), { day: 'numeric', month: 'long' }) })));
+  }
+  card.append(h('div', null, h('button', { class: 'btn sm', type: 'button', disabled: learn.busy || !aiUsable(), onclick: function () { runInsights(true); } }, ico('spark'), learn.busy ? t('lr_busy') : t('lr_now'))));
+  return card;
+}
+function tipEl() {
+  var I = S.memory.insights; if (!I || !I.tip || Date.now() - I.at > 10 * 86400e3 || lsGet('gadwal.tipSeen') === String(I.at)) return null;
+  return h('div', { class: 'tip-card' }, h('span', { class: 'em', 'aria-hidden': 'true' }, '💡'), h('span', { class: 'grow' }, h('b', null, t('lr_tip') + ' '), I.tip),
+    h('button', { class: 'iconbtn sm', type: 'button', 'aria-label': t('not_now'), onclick: function () { lsSet('gadwal.tipSeen', String(I.at)); scheduleRender(); } }, ico('x')));
+}
+// Today's top card: progress ring, greeting, streak and days to the exams in one place.
+function heroEl(d, nm, total, doneN) {
+  var NS = 'http://www.w3.org/2000/svg', R = 26, C = 2 * Math.PI * R, pct = total ? doneN / total : 0;
+  var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('class', 'hero-ring'); svg.setAttribute('aria-hidden', 'true');
+  var bg = document.createElementNS(NS, 'circle'), fg = document.createElementNS(NS, 'circle');
+  [bg, fg].forEach(function (c) { c.setAttribute('cx', '32'); c.setAttribute('cy', '32'); c.setAttribute('r', String(R)); c.setAttribute('fill', 'none'); c.setAttribute('stroke-width', '7'); });
+  bg.setAttribute('class', 'r-bg'); fg.setAttribute('class', 'r-fg'); fg.setAttribute('stroke-linecap', 'round');
+  fg.setAttribute('stroke-dasharray', String(C)); fg.setAttribute('stroke-dashoffset', String(C * (1 - pct))); fg.setAttribute('transform', 'rotate(-90 32 32)');
+  svg.append(bg, fg);
+  var stk = streakDays();
+  return h('div', { class: 'hero' + (total && doneN === total ? ' all' : '') },
+    total ? h('div', { class: 'hero-prog', role: 'img', 'aria-label': t('tasks_done', { a: doneN, b: total }) }, svg, h('span', { class: 'hero-n' }, doneN + '/' + total)) : h('div', { class: 'hero-prog empty', 'aria-hidden': 'true' }, '📘'),
+    h('div', { class: 'hero-txt' },
+      h('span', { class: 'eyebrow' }, dayName(dowOf(d)) + (lang === 'ar' ? '، ' : ', ') + fmtDate(d, { day: 'numeric', month: 'long' })),
+      h('h1', { class: 'hero-h' }, greeting(nm)),
+      h('div', { class: 'metas' }, stk ? h('span', { class: 'chip streak' }, '🔥 ' + t('streak_n', { n: stk })) : null, examChip())));
+}
+// Coach suggestions that fit the moment, not a fixed list.
+function coachChips() {
+  var out = [], d = today(), tk = tasksFor(d), left = countTasks(tk) - countTasks(tk, true), st = roadmapStatus(), A = (S.core.profile.about || {}), h0 = new Date().getHours();
+  if (left > 0) out.push([t('ch_now'), t('cp_now'), false]);
+  if (st && st.behind) out.push([t('ch_behind'), t('cp_behind', { n: st.behind }), false]);
+  if (streakDays() > 0 && !doneOn(d) && h0 >= 18) out.push([t('ch_streak'), t('cp_streak'), false]);
+  if (A.weak && A.weak.length) out.push([t('ch_how', { s: A.weak[0] }), t('cp_how', { s: A.weak[0] }), false]);
+  if (!tk.length) out.push([t('chip_plan'), t('p_plan'), false]);
+  out.push([t('ch_tired'), t('cp_tired'), false]);
+  out.push([t('chip_week'), t('p_week'), true]);
+  out.push([t('chip_review'), t('p_review'), false]);
+  return out.slice(0, 6);
 }
 
 /* ----- auto-update: an open app picks up a new deploy by itself ----- */

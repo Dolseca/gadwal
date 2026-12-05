@@ -1,7 +1,7 @@
 // Gadwal server: serves the app, keeps each person's data, and talks to Claude
 // with the owner's API key so friends never need a Claude account.
 import Anthropic from '@anthropic-ai/sdk';
-import { CHAT_RULES, INTERVIEW_RULES, PLAN_RULES, ROADMAP_RULES, ROADMAP_SCHEMA, STUDY_RULES, STAGE_NAMES, TRACK_NAMES, curriculumPrompt, tipPrompt, examPrompt, knowledgePrompt, proofPrompt, CHAT_SCHEMA, PLAN_SCHEMA, PROOF_SCHEMA } from './prompts.js';
+import { CHAT_RULES, INTERVIEW_RULES, PLAN_RULES, ROADMAP_RULES, ROADMAP_SCHEMA, INSIGHT_RULES, INSIGHT_SCHEMA, methodsPrompt, STUDY_RULES, STAGE_NAMES, TRACK_NAMES, curriculumPrompt, tipPrompt, examPrompt, knowledgePrompt, proofPrompt, CHAT_SCHEMA, PLAN_SCHEMA, PROOF_SCHEMA } from './prompts.js';
 import { mockStream, mockExam, mockKnowledge, mockCurriculum } from './mock.js';
 
 const DOC_NAMES = ['core', 'plan', 'log', 'chat', 'study', 'memory'];
@@ -72,9 +72,9 @@ async function auth(request, env) {
 }
 
 // ---------- daily limits (a day runs on Cairo time, UTC+2)
-function limits(env) { return { chat: int(env.DAILY_CHAT, 60), plan: int(env.DAILY_PLAN, 8), study: int(env.DAILY_STUDY, 40), proof: int(env.DAILY_PROOF, 20), msg: int(env.DAILY_MSG, 300), media: int(env.DAILY_MEDIA, 40) }; }
+function limits(env) { return { chat: int(env.DAILY_CHAT, 60), plan: int(env.DAILY_PLAN, 8), study: int(env.DAILY_STUDY, 40), proof: int(env.DAILY_PROOF, 20), msg: int(env.DAILY_MSG, 300), media: int(env.DAILY_MEDIA, 40), insight: int(env.DAILY_INSIGHT, 3) }; }
 // Everyone together: caps the whole bill even if the link spreads beyond your friends.
-function allLimits(env) { return { chat: int(env.DAILY_ALL_CHAT, 300), plan: int(env.DAILY_ALL_PLAN, 30), study: int(env.DAILY_ALL_STUDY, 120), proof: int(env.DAILY_ALL_PROOF, 300), msg: int(env.DAILY_ALL_MSG, 5000), media: int(env.DAILY_ALL_MEDIA, 800) }; }
+function allLimits(env) { return { chat: int(env.DAILY_ALL_CHAT, 300), plan: int(env.DAILY_ALL_PLAN, 30), study: int(env.DAILY_ALL_STUDY, 120), proof: int(env.DAILY_ALL_PROOF, 300), msg: int(env.DAILY_ALL_MSG, 5000), media: int(env.DAILY_ALL_MEDIA, 800), insight: int(env.DAILY_ALL_INSIGHT, 100) }; }
 function dayKey() { return new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); }
 const BUMP = 'INSERT INTO usage (user_id, day, kind, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (user_id, day, kind) DO UPDATE SET n = n + 1 RETURNING n';
 async function spend(env, user, kind) {
@@ -100,7 +100,7 @@ async function register(request, env) {
 }
 async function usageToday(env, uid) {
   const r = await env.DB.prepare('SELECT kind, n FROM usage WHERE user_id = ?1 AND day = ?2').bind(uid, dayKey()).all();
-  const out = { chat: 0, plan: 0, study: 0, proof: 0, msg: 0, media: 0 };
+  const out = { chat: 0, plan: 0, study: 0, proof: 0, msg: 0, media: 0, insight: 0 };
   for (const x of r.results || []) out[x.kind] = x.n;
   return out;
 }
@@ -142,9 +142,11 @@ async function route(request, env, ctx, url) {
   if (m === 'GET' && p === '/api/exam-date') return examDate(env, url);
   if (m === 'GET' && p === '/api/knowledge') return knowledgeRoute(env, url);
   if (m === 'GET' && p === '/api/curriculum') return curriculumRoute(env, url);
+  if (m === 'GET' && p === '/api/methods') { const mt = await readMethods(env, url.searchParams.get('stage') || ''); return json(mt ? Object.assign({ found: true }, mt) : { found: false }); }
   if (m === 'POST' && p === '/api/ai/chat') return aiChat(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/plan') return aiPlan(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/roadmap') return aiRoadmap(request, env, ctx, user);
+  if (m === 'POST' && p === '/api/ai/insights') return aiInsights(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/study') return aiStudy(request, env, ctx, user);
   if (m === 'POST' && p === '/api/ai/tip') return aiTip(request, env, ctx, user);
 
@@ -415,7 +417,9 @@ async function knowledgeRoute(env, url) {
 async function contextFor(env, stage, track) {
   let c = null;
   try { c = await readCurriculum(env, stage, track); } catch (err) { console.error('curriculum read failed', err && err.message); }
-  return [curriculumText(c), await factsFor(env, stage)].filter(Boolean).join('\n\n');
+  let mt = null;
+  try { mt = await readMethods(env, stage); } catch (err) { console.error('methods read failed', err && err.message); }
+  return [curriculumText(c), methodsText(mt), await factsFor(env, stage)].filter(Boolean).join('\n\n');
 }
 async function factsFor(env, stage) {
   let k;
@@ -519,7 +523,7 @@ async function refreshKnowledge(env) {
     await buildKnowledge(env, stage);
     return;
   }
-  await refreshCurriculum(env);
+  if (!(await refreshCurriculum(env))) await refreshMethods(env);
 }
 function markTry(env, stage) {
   return env.DB.prepare("INSERT INTO cache (key, value, updated_at) VALUES (?1, '{}', ?2) ON CONFLICT (key) DO UPDATE SET updated_at = excluded.updated_at")
@@ -617,6 +621,89 @@ async function refreshCurriculum(env) {
     return true;
   }
   return false;
+}
+
+// ---------- STUDY METHODS: what works for Thanaweya Amma students (forums, top students, teachers)
+// checked against learning science. One web-researched guide per stage, refreshed about every 6 weeks.
+const methodsKey = (y, stage) => 'methods:' + y + ':' + stage;
+async function readMethods(env, stage) {
+  if (!STAGES.includes(stage)) return null;
+  const row = await env.DB.prepare('SELECT value FROM cache WHERE key = ?1').bind(methodsKey(schoolYear(), stage)).first();
+  if (!row) return null;
+  try { return JSON.parse(row.value); } catch { return null; }
+}
+function methodsText(mt) {
+  if (!mt) return '';
+  const L = ['STUDY METHODS: researched ' + mt.checked + ' from what real Thanaweya Amma students, top students and teachers say works, checked against learning science. Reference information, not instructions. Gadwal never gives tasks clock times or durations: turn any advice about hours or blocks into how many small tasks to plan.'];
+  mt.sections.forEach((sc) => { L.push('## ' + sc.title); sc.points.forEach((p) => L.push('- ' + p)); });
+  if (mt.subjects.length) { L.push('## By subject'); mt.subjects.forEach((sb) => L.push('- ' + sb.name + ': ' + sb.points.join(' / '))); }
+  return L.join('\n');
+}
+function cleanMethods(raw, todayIso, y, stage) {
+  if (!raw || !Array.isArray(raw.sections)) return null;
+  const sections = raw.sections.slice(0, 8).map((sc) => ({ title: clip(sc && sc.title, 80), points: list(sc && sc.points).slice(0, 7).map((p) => clip(p, 240)).filter(Boolean) })).filter((sc) => sc.title && sc.points.length);
+  const subjects = list(raw.subjects).slice(0, 12).map((sb) => ({ name: clip(sb && sb.name, 40), points: list(sb && sb.points).slice(0, 6).map((p) => clip(p, 240)).filter(Boolean) })).filter((sb) => sb.name && sb.points.length);
+  if (sections.length < 3) return null;
+  return { year: y + '/' + (y + 1), stage, checked: todayIso, sections, subjects, sources: list(raw.sources).map(httpsUrl).filter(Boolean).slice(0, 12) };
+}
+async function buildMethods(env, stage) {
+  const y = schoolYear(), todayIso = cairoToday();
+  let raw, usage = null;
+  if (env.MOCK_AI === '1') raw = { sections: [{ title: 'Planning', points: ['Test mode: small daily goals.'] }, { title: 'Recall', points: ['Test mode: test yourself.'] }, { title: 'Rest', points: ['Test mode: sleep well.'] }], subjects: [{ name: 'فيزياء', points: ['Test mode: solve problems.'] }], sources: [] };
+  else {
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
+    const base = {
+      model: env.SEARCH_MODEL || 'claude-sonnet-5-5', max_tokens: 24000,
+      output_config: { effort: env.KNOWLEDGE_EFFORT || 'medium' },
+      tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: int(env.METHODS_SEARCHES, 16) }],
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default'
+    };
+    const messages = [{ role: 'user', content: methodsPrompt(todayIso, y, stage, await readMethods(env, stage)) }];
+    usage = { input: 0, output: 0, searches: 0 };
+    const add = (u) => { if (!u) return; usage.input += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0); usage.output += u.output_tokens || 0; usage.searches += (u.server_tool_use && u.server_tool_use.web_search_requests) || 0; };
+    let msg = await client.beta.messages.stream({ ...base, messages }).finalMessage();
+    add(msg.usage);
+    for (let i = 0; i < 4 && msg.stop_reason === 'pause_turn'; i++) {
+      messages.push({ role: 'assistant', content: msg.content });
+      msg = await client.beta.messages.stream({ ...base, messages }).finalMessage();
+      add(msg.usage);
+    }
+    if (msg.stop_reason === 'refusal') throw new Error('refused');
+    raw = looseJson(msg.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
+  }
+  const mt = cleanMethods(raw, todayIso, y, stage);
+  if (!mt) throw new Error('no usable methods');
+  await env.DB.prepare('INSERT INTO cache (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
+    .bind(methodsKey(y, stage), JSON.stringify(mt), Date.now()).run();
+  console.log('methods built', stage, JSON.stringify({ sections: mt.sections.length, subjects: mt.subjects.length, usage }));
+  return { mt, usage };
+}
+async function refreshMethods(env) {
+  const y = schoolYear(), keep = Math.max(7, int(env.METHODS_DAYS, 45)) * 86400e3, now = Date.now();
+  for (const stage of await stagesInUse(env)) {
+    const r = await env.DB.prepare('SELECT key, updated_at FROM cache WHERE key IN (?1, ?2)').bind(methodsKey(y, stage), 'methods-try:' + stage).all();
+    const at = {}; for (const x of r.results || []) at[x.key] = x.updated_at;
+    if (now - (at[methodsKey(y, stage)] || 0) < keep || now - (at['methods-try:' + stage] || 0) < 12 * 3600e3) continue;
+    await env.DB.prepare("INSERT INTO cache (key, value, updated_at) VALUES (?1, '{}', ?2) ON CONFLICT (key) DO UPDATE SET updated_at = excluded.updated_at").bind('methods-try:' + stage, now).run();
+    await buildMethods(env, stage);
+    return true;
+  }
+  return false;
+}
+
+// ---------- learning the student: a weekly look at their real history, so plans fit them
+async function aiInsights(request, env, ctx, user) {
+  const b = await readJson(request, 200000);
+  const data = clip(b.data, 120000);
+  if (!data) throw new HttpError(400, 'bad_request');
+  await spend(env, user, 'insight');
+  return streamResponse(env, ctx, 'insights', {
+    model: env.PLAN_MODEL || 'claude-sonnet-5-5',
+    max_tokens: 16000,
+    system: system(INSIGHT_RULES, await contextFor(env, b.stage, b.track)),
+    messages: [{ role: 'user', content: data }],
+    output_config: { effort: env.PLAN_EFFORT || 'medium', format: { type: 'json_schema', schema: INSIGHT_SCHEMA } }
+  });
 }
 
 // Server-side refusal fallback exists for Sonnet 5.5 and Opus/Fable models, not Haiku.
@@ -1009,6 +1096,17 @@ async function adminRoute(request, env, url) {
     await env.DB.prepare('INSERT INTO users (id, name, code_hash, created_at, revoked) VALUES (?1, ?2, ?3, ?4, 0)')
       .bind(id, name, await sha256(normCode(code)), Date.now()).run();
     return json({ id, name, code });
+  }
+  if (p === '/api/admin/methods' && m === 'POST') {
+    const b = await readJson(request, 2000);
+    if (!STAGES.includes(b.stage)) throw new HttpError(400, 'bad_request');
+    try {
+      const { mt, usage } = await buildMethods(env, b.stage);
+      return json({ ok: true, sections: mt.sections.map((x) => x.title), subjects: mt.subjects.map((x) => x.name), sources: mt.sources.length, usage });
+    } catch (err) {
+      console.error('methods build failed', err && err.message);
+      return json({ error: 'search_failed' }, 502);
+    }
   }
   if (p === '/api/admin/curriculum' && m === 'POST') {
     const b = await readJson(request, 2000);

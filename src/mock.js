@@ -63,6 +63,8 @@ export async function mockStream(kind, params, send) {
       } catch {}
     }
     out = JSON.stringify({ summary: (arabic ? 'وضع التجربة: خطة تجريبية.' : 'Test mode: a stand-in plan.') + (facts ? ' [facts]' : ''), tips: [arabic ? 'حط مفتاح الـ API علشان خطة حقيقية.' : 'Add your API key to get a real plan.'], days });
+  } else if (kind === 'insights') {
+    out = JSON.stringify({ summary: (arabic ? 'وضع التجربة: ملخص تجريبي.' : 'Test mode: a stand-in summary.') + (facts ? ' [facts]' : ''), insights: [{ text: arabic ? 'وضع التجربة: بيخلّص أكتر بالليل' : 'Test mode: finishes more at night', kind: 'pattern', confidence: 'medium' }], adjust: { tasksPerDay: 3, taskSize: 'smaller', bestTime: arabic ? 'بالليل' : 'at night', hardestFirst: false, planNotes: [arabic ? 'ابدأ بحاجة سهلة' : 'start with something easy'] }, tip: arabic ? 'وضع التجربة: نصيحة.' : 'Test mode: a tip.' });
   } else if (kind === 'roadmap') {
     const data = params.messages[0].content, weeks = [];
     const ids = [...data.matchAll(/\[([a-z0-9]+)\]/g)].map((m) => m[1]);

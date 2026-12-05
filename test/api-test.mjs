@@ -16,7 +16,12 @@ async function stream(path, code, body) {
 }
 
 const page = await fetch(BASE + '/');
-ok('app page is served', page.ok && (await page.text()).includes('id="login-form"'));
+const pageHtml = await page.text();
+ok('app page is served', page.ok && pageHtml.includes('id="login-form"'));
+// A single typo in the page's script blanks the whole app, so check it compiles.
+let scriptOk = true, scriptErr = '';
+try { new Function(pageHtml.slice(pageHtml.indexOf('<script>') + 8, pageHtml.lastIndexOf('</script>'))); } catch (e) { scriptOk = false; scriptErr = e.message; }
+ok("the app's script has no syntax errors", scriptOk, scriptErr);
 ok('wrong code is refused', (await call('/login', 'GDW-NOPE-NOPE-NOPE', { body: {} })).status === 401);
 const reg = await (await call('/register', '', { body: {} })).json();
 ok('opening the app makes an account with no code', /^DEV-[0-9A-F]{32}$/.test(reg.token || ''), reg);
@@ -198,6 +203,15 @@ const rmJson = rm.done && JSON.parse(rm.done.text);
 ok('the roadmap places units in every week', rmJson && rmJson.weeks.length === 2 && rmJson.weeks[0].items[0].item === 'abc123' && rmJson.summary.includes('[facts]'), rm.done || rm.error);
 const latest = await (await fetch(BASE + '/api/app-latest')).json();
 ok('the app can read the newest release from GitHub', /^\d+(\.\d+)+$/.test(latest.version || '') && /^https:\/\/github\.com\/Dolseca\/gadwal\//.test(latest.url || ''), latest);
+
+// Study-methods library (forums + learning science) and learning the student
+const mb = await (await call('/admin/methods', ADMIN, { body: { stage: 'g12' } })).json();
+ok('the owner can build the study-methods guide', mb.ok === true && mb.sections.length >= 3, mb);
+const mg = await (await call('/methods?stage=g12', A)).json();
+ok('students read the study-methods guide', mg.found === true && mg.sections[0].points.length > 0, mg);
+const ins = await stream('/ai/insights', A, { data: 'STUDENT: {"language":"English"}\nHISTORY:\n{"date":"2026-12-01","tasks":["study|Physics|done|22h"]}', stage: 'g12', track: 'science' });
+const insJ = ins.done && JSON.parse(ins.done.text);
+ok('Gadwal learns from the student history', insJ && insJ.insights.length > 0 && insJ.adjust && typeof insJ.adjust.tasksPerDay === 'number' && insJ.summary.includes('[facts]'), ins.done || ins.error);
 
 const cron = await fetch(BASE + '/__scheduled?cron=23+*/3+*+*+*').catch(() => null);
 ok('the scheduled refresh runs (needs wrangler dev --test-scheduled)', cron && cron.ok, cron && cron.status);
