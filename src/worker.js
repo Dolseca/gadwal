@@ -156,6 +156,7 @@ async function route(request, env, ctx, url) {
   if (m === 'POST' && p === '/api/friends/remove') return friendRemove(request, env, user);
   if (m === 'POST' && p === '/api/presence') return presencePut(request, env, user);
   if (m === 'POST' && p === '/api/proofs') return proofAdd(request, env, user);
+  if (m === 'POST' && p === '/api/proofs/clear') { noAdmin(user); await env.DB.prepare('DELETE FROM proofs WHERE user_id = ?1').bind(user.id).run(); return json({ ok: true }); }
   const pf = p.match(/^\/api\/proofs\/(p[a-f0-9]{16})$/);
   if (pf && m === 'GET') return proofGet(env, user, pf[1]);
   if (m === 'GET' && p === '/api/groups') return groupsList(env, user);

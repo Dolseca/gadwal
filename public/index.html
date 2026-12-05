@@ -372,6 +372,13 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px}
 .subj-h select{padding:5px 8px;font-size:13px;border-radius:9px}
 .item label{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 .item.done label{text-decoration:line-through;color:var(--ink2)}
+/* reset */
+.rs-list{display:flex;flex-direction:column;gap:8px}
+.rs-opt{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--paper)}
+.rs-opt input{margin-top:3px;flex:none}
+.rs-opt .grow{flex:1;display:flex;flex-direction:column;gap:2px}
+.rs-opt.all{border-color:color-mix(in oklab,var(--bad) 45%,var(--line))}
+.rs-opt.all b{color:var(--bad)}
 /* hero, tip, learned */
 .hero{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,color-mix(in oklab,var(--hl) 30%,var(--card)),var(--card) 70%);border:1.5px solid var(--ink);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
 .hero.all{background:linear-gradient(135deg,color-mix(in oklab,var(--ok) 22%,var(--card)),var(--card) 70%)}
@@ -946,7 +953,14 @@ en: {
   ch_behind: "I'm behind, help", cp_behind: "I'm {n} units behind my roadmap. Help me catch up without killing myself.",
   ch_streak: 'Save my streak', cp_streak: "I haven't done anything today. Give me one small task to keep my streak.",
   ch_how: 'How do I study {s}?', cp_how: 'How should I study {s} so it actually sticks? Give me a method that fits me.',
-  ch_tired: "I'm tired today", cp_tired: "I'm tired today. Lighten today's list and tell me the one thing that matters."
+  ch_tired: "I'm tired today", cp_tired: "I'm tired today. Lighten today's list and tell me the one thing that matters.",
+  rs_open: 'Reset…', rs_t: 'Reset', rs_b: "Pick what to clear. Your friends and study groups stay either way.",
+  rs_plan: 'My plan', rs_plan_b: "Today's and the week's to-dos and the roadmap to the exams.",
+  rs_chats: 'Chats', rs_chats_b: 'Your chats with the coach and study help.',
+  rs_progress: 'My progress', rs_progress_b: 'Finished topics and to-dos, streak and check-ins go back to zero. Lessons and subjects stay.',
+  rs_learned: 'What Gadwal learned about me', rs_learned_b: "The coach's memory notes and what Gadwal learned from your history.",
+  rs_all: 'Start completely over', rs_all_b: 'Everything above, plus your lessons, subjects, habits, details and proof photos. Like a new account.',
+  rs_go: 'Reset what I picked', rs_q: 'Reset: {s}? This cannot be undone.', rs_yes: 'Yes, reset', rs_done: 'Done. It\'s reset.'
 },
 ar: {
   brand: 'جدول',
@@ -1183,7 +1197,14 @@ ar: {
   ch_behind: 'أنا متأخر، ساعدني', cp_behind: 'أنا متأخر {n} فصول عن خطتي. ساعدني أعوّض من غير ما أموّت نفسي.',
   ch_streak: 'عايز أحافظ على الستريك', cp_streak: 'معملتش حاجة النهارده. ادّيني مهمة صغيرة أحافظ بيها على الستريك.',
   ch_how: 'أذاكر {s} إزاي؟', cp_how: 'أذاكر {s} إزاي علشان تثبت فعلاً؟ قولي طريقة تناسبني.',
-  ch_tired: 'أنا تعبان النهارده', cp_tired: 'أنا تعبان النهارده. خفّفلي مهام النهارده وقولي على أهم حاجة بس.'
+  ch_tired: 'أنا تعبان النهارده', cp_tired: 'أنا تعبان النهارده. خفّفلي مهام النهارده وقولي على أهم حاجة بس.',
+  rs_open: 'إعادة ضبط…', rs_t: 'إعادة ضبط', rs_b: 'اختار إيه اللي يتمسح. صحابك ومجموعات المذاكرة بتفضل زي ما هي في كل الحالات.',
+  rs_plan: 'خطتي', rs_plan_b: 'مهام النهارده والأسبوع وخطتك لحد الامتحان.',
+  rs_chats: 'المحادثات', rs_chats_b: 'كلامك مع المساعد ومع «ذاكر معايا».',
+  rs_progress: 'تقدمي', rs_progress_b: 'الفصول والمهام اللي خلّصتها والستريك ويومك كان عامل إزاي يرجعوا من الصفر. الدروس والمواد بتفضل.',
+  rs_learned: 'اللي جدول اتعلمه عني', rs_learned_b: 'ملاحظات المساعد واللي جدول فهمه من اللي فات.',
+  rs_all: 'ابدأ من الأول خالص', rs_all_b: 'كل اللي فوق، ومعاهم دروسك وموادك وعاداتك وبياناتك وصور الإثبات. زي حساب جديد.',
+  rs_go: 'امسح اللي اخترته', rs_q: 'تمسح: {s}؟ مينفعش ترجّعه.', rs_yes: 'أيوه، امسح', rs_done: 'خلاص، اتمسح.'
 }};
 
 var lang = 'en';
@@ -1908,7 +1929,7 @@ function applyActions(acts) {
         case 'make_roadmap': roadmapAsk = true; break;
         case 'set_setting': {
           var sv = str(a.value, 20).trim(), sk = a.key, okS = false, shown = sv;
-          if (sk === 'language' && (sv === 'ar' || sv === 'en')) { lsSet('gadwal.lang', sv); P.lang = sv; okS = true; shown = sv === 'ar' ? 'عربي' : 'English'; }
+          if (sk === 'language' && (sv === 'ar' || sv === 'en') && asksForLanguage(lastUserText)) { lsSet('gadwal.lang', sv); P.lang = sv; okS = true; shown = sv === 'ar' ? 'عربي' : 'English'; }
           else if ((sk === 'morningReminder' || sk === 'eveningReminder') && normTime(sv)) { P.settings = Object.assign({}, P.settings); P.settings[sk === 'morningReminder' ? 'am' : 'pm'] = normTime(sv); okS = true; shown = fmt12s(normTime(sv)); }
           else if (sk === 'shareStatus' && /^(on|off)$/.test(sv)) { P.settings = Object.assign({}, P.settings, { share: sv === 'on' }); okS = true; shown = t(sv === 'on' ? 'on_w' : 'off_w'); setTimeout(function () { sendPresence(true); }, 500); }
           else if (sk === 'theme' && /^(light|dark|auto)$/.test(sv)) { P.settings = Object.assign({}, P.settings, { theme: sv }); okS = true; shown = t('th_' + sv); }
@@ -1930,10 +1951,14 @@ function applyActions(acts) {
 function findHabitExact(name) { var q = name.toLowerCase(); return S.core.habits.find(function (x) { return x.name.toLowerCase() === q; }); }
 function pruneEvents() { var min = addDays(today(), -14); S.core.events = S.core.events.filter(function (e) { return e.date >= min; }); }
 
+// The app's language only changes when the student's own message asks for it, never because of the language they chat in.
+var lastUserText = '';
+function asksForLanguage(txt) { return /لغ|language|english|arabic|انجل|إنجل|انقل|عربي|عربى/i.test(txt || ''); }
 function sendChat(text) {
   text = str(text, 4000);
   if (!text || busy.chat) return;
   if (!aiUsable()) { toast(aiOffText(), 6000); return; }
+  lastUserText = text;
   var payload = buildChatPayload(text);
   S.chat.msgs.push({ id: rid(), r: 'u', t: text, at: Date.now() }); commit('chat');
   var ctl = new AbortController();
@@ -2545,7 +2570,7 @@ function renderProfile() {
   var btns = h('div', { class: 'row-btns' });
   if (installEvt) btns.append(h('button', { class: 'btn primary', type: 'button', onclick: installApp }, t('install')));
   if (!S.core.example && !hasContent('core')) btns.append(h('button', { class: 'btn', type: 'button', onclick: loadExample }, t('example')));
-  btns.append(h('button', { class: 'btn danger', type: 'button', onclick: function () { confirmBox(t('reset_q'), t('yes_erase'), function () { wipeAll(); toast(t('erased')); }); } }, t('reset')));
+  btns.append(h('button', { class: 'btn danger', type: 'button', onclick: openReset }, t('rs_open')));
   akids.push(btns);
   root.append(meSec('app', t('me_settings'), lang === 'ar' ? 'عربي' : 'English', false, akids));
 }
@@ -4243,9 +4268,53 @@ function confirmBox(q, yes, fn) {
 }
 
 /* ----- example + reset ----- */
+/* ----- reset: pick what to clear ----- */
+var RESETS = ['plan', 'chats', 'progress', 'learned', 'all'];
+function openReset() {
+  var picked = {};
+  var boxes = RESETS.map(function (k) {
+    var cb = h('input', { type: 'checkbox', id: 'rs-' + k, onchange: function (e) {
+      picked[k] = e.target.checked;
+      if (k === 'all') RESETS.forEach(function (o) { if (o !== 'all') { var x = $('#rs-' + o); if (x) { x.checked = e.target.checked; x.disabled = e.target.checked; picked[o] = e.target.checked; } } });
+      go.disabled = !RESETS.some(function (o) { return picked[o]; });
+    } });
+    return h('label', { class: 'rs-opt' + (k === 'all' ? ' all' : ''), for: 'rs-' + k }, cb, h('span', { class: 'grow' }, h('b', null, t('rs_' + k)), h('span', { class: 'sm muted' }, t('rs_' + k + '_b'))));
+  });
+  var go = h('button', { class: 'btn danger big', type: 'button', disabled: true, onclick: function () {
+    var chosen = RESETS.filter(function (o) { return picked[o]; });
+    if (picked.all) chosen = ['all'];
+    confirmBox(t('rs_q', { s: chosen.map(function (o) { return t('rs_' + o); }).join('، ') }), t('rs_yes'), function () { doReset(chosen); });
+  } }, t('rs_go'));
+  openModal(h('div', { class: 'section' },
+    h('div', { class: 'sheet-h' }, h('h2', null, t('rs_t')), h('button', { class: 'iconbtn', type: 'button', 'aria-label': t('close'), onclick: closeModal }, ico('x'))),
+    h('p', { class: 'muted sm' }, t('rs_b')), h('div', { class: 'rs-list' }, boxes), go));
+}
+function doReset(what) {
+  var all = what.indexOf('all') >= 0, has = function (k) { return all || what.indexOf(k) >= 0; };
+  if (session) endStudy();
+  if (all) {
+    wipeAll();
+    apiJson('/proofs/clear', { method: 'POST', body: {} }).catch(function () {});
+    ['gadwal.tipSeen', 'gadwal.skipApp'].forEach(lsDel);
+  } else {
+    if (has('plan')) { S.plan = DEF.plan(); S.plan.at = Date.now(); delete S.core.roadmap; commit('plan', 'core'); }
+    if (has('chats')) { S.chat = DEF.chat(); S.study = DEF.study(); undoMap = {}; commit('chat', 'study'); }
+    if (has('progress')) {
+      S.core.subjects.forEach(function (sb) { sb.items.forEach(function (i) { i.done = false; }); });
+      Object.keys(S.plan.days).forEach(function (d) { (S.plan.days[d] || []).forEach(function (b) { if (b) { b.done = false; delete b.doneAt; delete b.proof; delete b.proofOk; delete b.proofNote; } }); });
+      S.log = DEF.log(); S.plan.at = Date.now();
+      commit('core', 'plan', 'log');
+    }
+    if (has('learned')) { S.memory = DEF.memory(); commit('memory'); lsDel('gadwal.tipSeen'); }
+  }
+  sendPresence(true);
+  toast(t('rs_done'), 5000);
+  setView('today');
+}
 function wipeAll() {
   var keepLang = S.core.profile.lang;
   DOCS.forEach(function (n) { S[n] = DEF[n](); });
+  S.plan.at = Date.now();
   S.core.profile.lang = keepLang; undoMap = {};
   commit.apply(null, DOCS);
 }
